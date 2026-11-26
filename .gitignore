@@ -1,0 +1,29 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Berkas Video Mentah & Data Kotor Skala Besar (>5 GB)
+Data Kotor/
+Video Mentah/
+Data Primer/
+
+# Virtual Environment
+.env
+.venv/
+venv/
+ENV/
+env/
+
+# Upload dinamis pengguna (folder dipertahankan lewat .gitkeep)
+uploads/kerusakan/*
+uploads/perbaikan/*
+!uploads/kerusakan/.gitkeep
+!uploads/perbaikan/.gitkeep
+
+# System & Editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,23 @@
+# ==============================================================================
+# DAFTAR DEPENDENSI ROADGUARD UNTUK DEPLOYMENT PYTHONANYWHERE
+# ==============================================================================
+# Dioptimasi dengan ONNX Runtime sehingga total ukuran dependensi < 70 MB
+# (Jauh di bawah batas kuota 512 MB akun gratis PythonAnywhere).
+# ==============================================================================
+
+flask>=3.0.0
+pillow>=10.0.0
+numpy>=1.24.0
+opencv-python-headless>=4.8.0
+onnxruntime>=1.16.0
+
+# ------------------------------------------------------------------------------
+# CATATAN:
+# torch dan torchvision TIDAK PERLU dipasang di server PythonAnywhere karena
+# model MobileNetV2 telah diekspor dan berjalan secara native di ONNX Runtime.
+# Ini menghemat ~500 MB kuota disk server!
+#
+# Jika ingin menjalankan pelatihan atau evaluasi PyTorch secara lokal, pasang:
+# torch>=2.0.0
+# torchvision>=0.15.0
+# ------------------------------------------------------------------------------

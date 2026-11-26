@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Pelaporan Kerusakan Jalan - RoadGuard AI</title>
+    <!-- TailwindCSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, rgba(243, 244, 246, 0.6) 90%);
+        }
+        #peta-leaflet {
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between gradient-bg">
+
+    <!-- NAVBAR -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
+                    <i class="fa-solid fa-road text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Road<span class="text-blue-600">Guard</span></span>
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">Layanan Warga</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
+                <a href="/riwayat-laporan" class="text-slate-600 hover:text-blue-600 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Riwayat Tiket</span>
+                </a>
+                <a href="/" class="text-slate-600 hover:text-blue-600 transition flex items-center gap-1.5 border-l border-slate-200 pl-4">
+                    <i class="fa-solid fa-home"></i>
+                    <span>Beranda</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN FORM WIZARD -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- STEPPER WIZARD INDICATOR -->
+        <div class="mb-8 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between relative">
+                <div class="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-slate-200 -z-0"></div>
+                <div id="progress-bar-line" class="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-blue-600 transition-all duration-300 w-0 -z-0"></div>
+
+                <!-- Step 1 -->
+                <div class="flex flex-col items-center relative z-10">
+                    <div id="step-badge-1" class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-blue-500/30 transition">
+                        1
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-800 mt-1.5 text-center">Foto & AI</span>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="flex flex-col items-center relative z-10">
+                    <div id="step-badge-2" class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm transition">
+                        2
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500 mt-1.5 text-center">Titik Peta</span>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="flex flex-col items-center relative z-10">
+                    <div id="step-badge-3" class="w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm transition">
+                        3
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500 mt-1.5 text-center">Kirim Laporan</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM CARD WRAPPER -->
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+            
+            <!-- ============================================================= -->
+            <!-- TAHAP 1: BUKTI VISUAL & VALIDASI INSTAN AI ONNX -->
+            <!-- ============================================================= -->
+            <div id="panel-step-1" class="p-6 sm:p-8">
+                <div class="mb-6">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-camera text-blue-600"></i>
+                        <span>1. Unggah Bukti Visual Kerusakan Jalan</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Pilih foto aspal berlubang/retak dari kamera atau galeri perangkat Anda untuk dianalisis instan oleh AI.
+                    </p>
+                </div>
+
+                <!-- DRAG & DROP PHOTO AREA -->
+                <div id="drop-area-lapor" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition bg-slate-50/50 hover:bg-blue-50/20 relative min-h-[220px] flex flex-col items-center justify-center">
+                    <input type="file" id="input-foto-lapor" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                    
+                    <!-- Placeholder -->
+                    <div id="lapor-placeholder" class="flex flex-col items-center">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3 shadow-inner">
+                            <i class="fa-solid fa-cloud-arrow-up text-3xl"></i>
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base mb-1">
+                            Ambil Foto Kamera atau <span class="text-blue-600 underline">Pilih dari Galeri</span>
+                        </p>
+                        <p class="text-xs text-slate-400">Format yang didukung: JPG, PNG, WEBP (Maksimal 16 MB)</p>
+                    </div>
+
+                    <!-- Preview Foto -->
+                    <div id="lapor-preview-wrap" class="hidden w-full flex flex-col items-center z-10">
+                        <div class="relative max-h-72 max-w-full rounded-xl overflow-hidden border border-slate-200 shadow-md">
+                            <img id="img-preview-lapor" src="#" alt="Preview" class="max-h-72 object-contain">
+                            <button type="button" id="btn-reset-foto" class="absolute top-2 right-2 bg-slate-900/80 hover:bg-rose-600 text-white w-8 h-8 rounded-full flex items-center justify-center transition shadow text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <p id="label-nama-file" class="text-xs text-slate-500 mt-2 font-mono"></p>
+                    </div>
+                </div>
+
+                <!-- STATUS VALIDASI AI (DOKUMENTASI INSTAN) -->
+                <div id="box-status-ai" class="hidden mt-6 p-4 rounded-2xl border transition">
+                    <!-- Status Dimuat -->
+                    <div id="ai-loading" class="flex items-center gap-3 text-slate-600">
+                        <i class="fa-solid fa-circle-notch fa-spin text-blue-600 text-xl"></i>
+                        <div>
+                            <p class="font-bold text-xs sm:text-sm">Model AI MobileNetV2 Sedang Menganalisis...</p>
+                            <p class="text-[11px] text-slate-500">Mengekstraksi tekstur dan mendeteksi anomali aspal.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hasil AI: JALAN RUSAK -->
+                    <div id="ai-hasil-rusak" class="hidden">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-extrabold text-sm sm:text-base text-emerald-800">
+                                        Validasi Sukses: Kerusakan Jalan Terdeteksi
+                                    </span>
+                                    <span id="badge-conf-rusak" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-200 text-emerald-900">
+                                        Conf: 94.2%
+                                    </span>
+                                </div>
+                                <p class="text-xs text-emerald-700 mt-1">
+                                    AI mengonfirmasi kerusakan permukaan aspal. Bukti foto valid untuk diajukan ke dinas terkait.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hasil AI: JALAN MULUS (PERINGATAN KONFIRMASI) -->
+                    <div id="ai-hasil-mulus" class="hidden">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-extrabold text-sm sm:text-base text-amber-900">
+                                        Peringatan AI: Permukaan Terdeteksi Baik / Mulus
+                                    </span>
+                                    <span id="badge-conf-mulus" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-200 text-amber-900">
+                                        Conf: 85.0%
+                                    </span>
+                                </div>
+                                <p class="text-xs text-amber-800 mt-1 leading-relaxed">
+                                    AI mendeteksi jalan ini dalam kondisi relatif mulus. Jika terdapat retakan tersembunyi atau lubang yang belum tertangkap penuh oleh AI, Anda tetap dapat melanjutkan laporan dengan menekan tombol konfirmasi di bawah.
+                                </p>
+                                <div class="mt-3 flex items-center gap-3">
+                                    <button type="button" onclick="abaikanWarningMulus()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow transition cursor-pointer">
+                                        Tetap Lanjutkan Laporan
+                                    </button>
+                                    <button type="button" onclick="resetFotoLapor()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition cursor-pointer">
+                                        Ganti Foto Lain
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hasil AI: BUKAN PERMUKAAN JALAN -->
+                    <div id="ai-hasil-bukan-jalan" class="hidden">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-ban"></i>
+                            </div>
+                            <div class="flex-grow">
+                                <span class="font-extrabold text-sm sm:text-base text-rose-900">
+                                    Saringan Smart Gatekeeper: Bukan Permukaan Jalan
+                                </span>
+                                <p id="pesan-bukan-jalan" class="text-xs text-rose-700 mt-1">
+                                    Karakteristik tekstur aspal tidak ditemukan. Harap pastikan kamera diarahkan langsung ke permukaan aspal jalan.
+                                </p>
+                                <button type="button" onclick="resetFotoLapor()" class="mt-2 text-xs font-bold text-rose-700 underline hover:text-rose-900 cursor-pointer">
+                                    Coba unggah foto lain
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- NAVIGATION BUTTON STEP 1 -->
+                <div class="mt-8 flex justify-end">
+                    <button type="button" id="btn-lanjut-step-2" disabled onclick="keLangkah(2)" class="py-3 px-6 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition flex items-center gap-2 cursor-not-allowed">
+                        <span>Lanjut ke Titik Peta</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- TAHAP 2: PENENTUAN LOKASI PRESISI (HYBRID MAP LEAFLET.JS) -->
+            <!-- ============================================================= -->
+            <div id="panel-step-2" class="hidden p-6 sm:p-8">
+                <div class="mb-4">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i>
+                        <span>2. Penentuan Titik Presisi di Peta</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Gunakan tombol GPS otomatis atau geser pin merah tepat di atas lubang/retakan aspal jalan.
+                    </p>
+                </div>
+
+                <!-- TOOLBAR PENCARIAN & AUTO GPS -->
+                <div class="mb-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <!-- Kolom Pencarian Alamat Nominatim -->
+                    <div class="sm:col-span-8 relative">
+                        <input type="text" id="cari-alamat-input" placeholder="Ketik nama jalan atau kelurahan (cth: Jl Sangkuriang)..." class="w-full pl-9 pr-20 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-xs sm:text-sm transition outline-none">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                        <button type="button" onclick="cariLokasiPeta()" class="absolute right-1.5 top-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition cursor-pointer">
+                            Cari
+                        </button>
+                    </div>
+
+                    <!-- Tombol Auto GPS -->
+                    <div class="sm:col-span-4">
+                        <button type="button" onclick="dapatkanLokasiGPS()" id="btn-gps" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-crosshairs"></i>
+                            <span>Deteksi GPS Saya</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONTAINER PETA INTERAKTIF LEAFLET -->
+                <div class="relative rounded-2xl overflow-hidden border border-slate-300 shadow-sm">
+                    <div id="peta-leaflet" class="h-80 w-full bg-slate-100"></div>
+                    <div class="absolute bottom-2 left-2 z-20 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] text-slate-600 font-medium shadow-sm">
+                        <i class="fa-solid fa-hand-pointer text-blue-600 mr-1"></i> Klik pada peta atau geser pin merah untuk memindahkan titik.
+                    </div>
+                </div>
+
+                <!-- KOORDINAT & REVERSE GEOCODING HASIL -->
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Latitude</label>
+                        <input type="text" id="lokasi-lat" readonly class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-800 outline-none">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Longitude</label>
+                        <input type="text" id="lokasi-lng" readonly class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono font-bold text-slate-800 outline-none">
+                    </div>
+                    <div class="sm:col-span-6">
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Nama Jalan / Patokan Alamat Terdeteksi</label>
+                        <input type="text" id="lokasi-alamat" placeholder="Sedang mengambil alamat jalan..." class="w-full px-3 py-2 bg-white border border-slate-300 focus:border-blue-500 rounded-lg text-xs font-semibold text-slate-800 outline-none">
+                    </div>
+                </div>
+
+                <!-- NAVIGATION BUTTON STEP 2 -->
+                <div class="mt-8 flex items-center justify-between">
+                    <button type="button" onclick="keLangkah(1)" class="py-2.5 px-4 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Kembali</span>
+                    </button>
+                    <button type="button" onclick="keLangkah(3)" class="py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition flex items-center gap-2 cursor-pointer">
+                        <span>Lanjut ke Data Pelapor</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- TAHAP 3: FINALISASI, DATA PELAPOR & PENGIRIMAN -->
+            <!-- ============================================================= -->
+            <div id="panel-step-3" class="hidden p-6 sm:p-8">
+                <div class="mb-6">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-file-signature text-blue-600"></i>
+                        <span>3. Finalisasi & Pengiriman Laporan</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Periksa ringkasan dan tambahkan catatan spesifik terkait kerusakan jalan ini.
+                    </p>
+                </div>
+
+                <!-- RINGKASAN DATA LAPORAN (CARD) -->
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 mb-6 flex flex-col sm:flex-row items-center gap-4">
+                    <img id="ringkasan-img" src="#" alt="Thumbnail" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shadow-sm shrink-0">
+                    <div class="flex-grow text-xs space-y-1 w-full">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500">Klasifikasi AI:</span>
+                            <span id="ringkasan-ai" class="font-bold text-blue-600">--</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-500">Koordinat:</span>
+                            <span id="ringkasan-koordinat" class="font-mono font-semibold text-slate-800">--</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Alamat:</span>
+                            <p id="ringkasan-alamat" class="font-bold text-slate-800 leading-tight">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="form-final-lapor" onsubmit="handleKirimLaporan(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Pelapor</label>
+                            <input type="text" id="final-nama" required value="{{ user_session.get('user_nama', '') }}" placeholder="Nama Anda" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">No. WhatsApp / Email</label>
+                            <input type="text" id="final-kontak" required value="{{ user_session.get('user_kontak', '') }}" placeholder="08123456789 atau email@anda.com" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Catatan Pelengkap (Perkiraan Dimensi / Patokan)
+                        </label>
+                        <textarea id="final-catatan" rows="3" placeholder="Contoh: Lubang sedalam 10 cm berada di lajur kiri dekat tiang listrik depan toko kelontong, sangat membahayakan pengendara roda dua." class="w-full p-3 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none"></textarea>
+                    </div>
+
+                    <!-- ERROR MESSAGE BOX -->
+                    <div id="submit-error-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-base"></i>
+                        <span id="submit-error-text">Terjadi kesalahan.</span>
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="mt-8 flex items-center justify-between pt-4 border-t border-slate-100">
+                        <button type="button" onclick="keLangkah(2)" class="py-2.5 px-4 rounded-xl text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition">
+                            <i class="fa-solid fa-arrow-left text-xs"></i>
+                            <span>Kembali ke Peta</span>
+                        </button>
+                        <button type="submit" id="btn-kirim-laporan" class="py-3 px-8 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/25 transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                            <span>Kirim Laporan Resmi</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- MODAL SUKSES TIKET PENERBITAN -->
+    <div id="modal-sukses-lapor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-slate-200">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4 shadow-inner">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 tracking-tight">Laporan Berhasil Diterbitkan!</h3>
+            <p class="text-xs text-slate-500 mt-1">Data kerusakan dan koordinat lokasi telah tersimpan di sistem RoadGuard.</p>
+
+            <div class="my-5 p-4 bg-blue-50 rounded-2xl border border-blue-200">
+                <p class="text-xs font-bold text-blue-700 uppercase tracking-wider">Nomor Tiket Anda</p>
+                <p id="modal-kode-tiket" class="text-2xl font-black font-mono text-blue-900 mt-0.5">#RG-202611-000</p>
+                <div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>Status: MENUNGGU VERIFIKASI</span>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500 leading-relaxed mb-6">
+                Petugas pengawas dinas PUPR akan memvalidasi bukti visual dan menentukan jadwal pengerjaan perbaikan di lapangan.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <a href="/riwayat-laporan" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Pantau Status Tiket</span>
+                </a>
+                <a href="/" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Beranda</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+        <p>&copy; 2026 RoadGuard - Sistem Klasifikasi & Pelaporan Kerusakan Jalan Berbasis AI</p>
+    </footer>
+
+    <!-- Leaflet.js Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- LOGIKA JAVASCRIPT PELAPORAN ROADGUARD -->
+    <script>
+        // State Global Laporan
+        let fileFotoTerpilih = null;
+        let hasilAiPrediksi = "Jalan Rusak";
+        let hasilAiConfidence = 0.0;
+        let petaLeaflet = null;
+        let markerPeta = null;
+        let koordinatAktif = { lat: -6.90389, lng: 107.61861 }; // Default Bandung
+
+        // Inisialisasi Event Listener
+        document.addEventListener("DOMContentLoaded", () => {
+            const inputFoto = document.getElementById("input-foto-lapor");
+            inputFoto.addEventListener("change", handlePilihFoto);
+
+            document.getElementById("btn-reset-foto").addEventListener("click", (e) => {
+                e.stopPropagation();
+                resetFotoLapor();
+            });
+        });
+
+        // =====================================================================
+        // TAHAP 1: VALIDASI AI MOBILENETV2 INSTAN
+        // =====================================================================
+        async function handlePilihFoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileFotoTerpilih = file;
+            document.getElementById("label-nama-file").textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            
+            // Tampilkan Preview
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById("img-preview-lapor").src = ev.target.result;
+                document.getElementById("ringkasan-img").src = ev.target.result;
+                document.getElementById("lapor-placeholder").classList.add("hidden");
+                document.getElementById("lapor-preview-wrap").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+
+            // Jalankan Inferensi AI
+            await jalankanInferensiAi(file);
+        }
+
+        async function jalankanInferensiAi(file) {
+            const boxStatus = document.getElementById("box-status-ai");
+            const loading = document.getElementById("ai-loading");
+            const rusak = document.getElementById("ai-hasil-rusak");
+            const mulus = document.getElementById("ai-hasil-mulus");
+            const bukanJalan = document.getElementById("ai-hasil-bukan-jalan");
+            const btnLanjut = document.getElementById("btn-lanjut-step-2");
+
+            boxStatus.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "bg-amber-50", "border-amber-200", "bg-rose-50", "border-rose-200");
+            loading.classList.remove("hidden");
+            rusak.classList.add("hidden");
+            mulus.classList.add("hidden");
+            bukanJalan.classList.add("hidden");
+
+            // Matikan tombol lanjut sementara
+            btnLanjut.disabled = true;
+            btnLanjut.className = "py-3 px-6 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition flex items-center gap-2 cursor-not-allowed";
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("sumber", "upload");
+
+            try {
+                const response = await fetch("/prediksi", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                loading.classList.add("hidden");
+
+                hasilAiConfidence = data.confidence || 0.0;
+                hasilAiPrediksi = data.label || "Jalan Rusak";
+
+                if (data.status === "rusak") {
+                    boxStatus.classList.add("bg-emerald-50", "border-emerald-200");
+                    rusak.classList.remove("hidden");
+                    document.getElementById("badge-conf-rusak").textContent = `Conf: ${data.confidence}%`;
+                    
+                    // Aktifkan Tombol Lanjut
+                    aktifkanTombolLanjut();
+                } else if (data.status === "mulus") {
+                    boxStatus.classList.add("bg-amber-50", "border-amber-200");
+                    mulus.classList.remove("hidden");
+                    document.getElementById("badge-conf-mulus").textContent = `Conf: ${data.confidence}%`;
+                } else {
+                    boxStatus.classList.add("bg-rose-50", "border-rose-200");
+                    bukanJalan.classList.remove("hidden");
+                    document.getElementById("pesan-bukan-jalan").textContent = data.catatan || "Karakteristik permukaan jalan tidak teridentifikasi.";
+                }
+            } catch (err) {
+                loading.classList.add("hidden");
+                boxStatus.classList.add("bg-rose-50", "border-rose-200");
+                bukanJalan.classList.remove("hidden");
+                document.getElementById("pesan-bukan-jalan").textContent = "Gagal memproses AI: " + err.message;
+            }
+        }
+
+        function aktifkanTombolLanjut() {
+            const btn = document.getElementById("btn-lanjut-step-2");
+            btn.disabled = false;
+            btn.className = "py-3 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition flex items-center gap-2 cursor-pointer";
+        }
+
+        function abaikanWarningMulus() {
+            // Pengguna yakin tetap ingin melapor meski AI mendeteksi mulus
+            aktifkanTombolLanjut();
+            keLangkah(2);
+        }
+
+        function resetFotoLapor() {
+            fileFotoTerpilih = null;
+            document.getElementById("input-foto-lapor").value = "";
+            document.getElementById("lapor-preview-wrap").classList.add("hidden");
+            document.getElementById("lapor-placeholder").classList.remove("hidden");
+            document.getElementById("box-status-ai").classList.add("hidden");
+            
+            const btnLanjut = document.getElementById("btn-lanjut-step-2");
+            btnLanjut.disabled = true;
+            btnLanjut.className = "py-3 px-6 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm transition flex items-center gap-2 cursor-not-allowed";
+        }
+
+        // =====================================================================
+        // TAHAP 2: PETA INTERAKTIF LEAFLET.JS & REVERSE GEOCODING
+        // =====================================================================
+        function inisialisasiPeta() {
+            if (petaLeaflet) {
+                petaLeaflet.invalidateSize();
+                return;
+            }
+
+            petaLeaflet = L.map("peta-leaflet").setView([koordinatAktif.lat, koordinatAktif.lng], 15);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> kontributor'
+            }).addTo(petaLeaflet);
+
+            // Marker Merah yang bisa digeser
+            markerPeta = L.marker([koordinatAktif.lat, koordinatAktif.lng], { draggable: true }).addTo(petaLeaflet);
+            markerPeta.bindPopup("<b>Titik Kerusakan Jalan</b><br>Geser pin tepat di atas aspal rusak.").openPopup();
+
+            // Event Marker Drag End
+            markerPeta.on("dragend", function (e) {
+                const pos = markerPeta.getLatLng();
+                updateKoordinat(pos.lat, pos.lng);
+            });
+
+            // Event Klik pada Peta
+            petaLeaflet.on("click", function (e) {
+                markerPeta.setLatLng(e.latlng);
+                updateKoordinat(e.latlng.lat, e.latlng.lng);
+            });
+
+            updateKoordinat(koordinatAktif.lat, koordinatAktif.lng);
+        }
+
+        function updateKoordinat(lat, lng) {
+            koordinatAktif.lat = lat;
+            koordinatAktif.lng = lng;
+
+            document.getElementById("lokasi-lat").value = lat.toFixed(6);
+            document.getElementById("lokasi-lng").value = lng.toFixed(6);
+            document.getElementById("ringkasan-koordinat").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+            // Lakukan Reverse Geocoding via Nominatim
+            lakukanReverseGeocoding(lat, lng);
+        }
+
+        async function lakukanReverseGeocoding(lat, lng) {
+            const inputAlamat = document.getElementById("lokasi-alamat");
+            inputAlamat.value = "Mengidentifikasi nama jalan & area...";
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`;
+                const res = await fetch(url, { headers: { "Accept-Language": "id" } });
+                const data = await res.json();
+
+                if (data && data.display_name) {
+                    const formatted = data.display_name;
+                    inputAlamat.value = formatted;
+                    document.getElementById("ringkasan-alamat").textContent = formatted;
+                } else {
+                    inputAlamat.value = `Titik Jalan (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+                    document.getElementById("ringkasan-alamat").textContent = inputAlamat.value;
+                }
+            } catch (err) {
+                inputAlamat.value = `Koordinat: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                document.getElementById("ringkasan-alamat").textContent = inputAlamat.value;
+            }
+        }
+
+        function dapatkanLokasiGPS() {
+            const btn = document.getElementById("btn-gps");
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Mencari GPS...</span>';
+
+            if (!navigator.geolocation) {
+                alert("Browser Anda tidak mendukung geolokasi GPS.");
+                btn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Deteksi GPS Saya</span>';
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>GPS Terkunci!</span>';
+                    setTimeout(() => {
+                        btn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Deteksi GPS Saya</span>';
+                    }, 2000);
+
+                    if (petaLeaflet && markerPeta) {
+                        petaLeaflet.setView([lat, lng], 17);
+                        markerPeta.setLatLng([lat, lng]);
+                    }
+                    updateKoordinat(lat, lng);
+                },
+                (err) => {
+                    btn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> <span>Deteksi GPS Saya</span>';
+                    alert("Izin geolokasi ditolak atau tidak tersedia: " + err.message);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        async function cariLokasiPeta() {
+            const kataKunci = document.getElementById("cari-alamat-input").value.trim();
+            if (!kataKunci) return;
+
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(kataKunci)}&limit=1`;
+                const res = await fetch(url, { headers: { "Accept-Language": "id" } });
+                const hasil = await res.json();
+
+                if (hasil && hasil.length > 0) {
+                    const lat = parseFloat(hasil[0].lat);
+                    const lng = parseFloat(hasil[0].lon);
+                    petaLeaflet.setView([lat, lng], 16);
+                    markerPeta.setLatLng([lat, lng]);
+                    updateKoordinat(lat, lng);
+                } else {
+                    alert("Lokasi tidak ditemukan. Coba masukkan nama jalan atau kota yang lebih spesifik.");
+                }
+            } catch (err) {
+                alert("Gagal melakukan pencarian alamat: " + err.message);
+            }
+        }
+
+        // =====================================================================
+        // STEP CONTROLLER (WIZARD STEP 1 -> 2 -> 3)
+        // =====================================================================
+        function keLangkah(langkah) {
+            const panel1 = document.getElementById("panel-step-1");
+            const panel2 = document.getElementById("panel-step-2");
+            const panel3 = document.getElementById("panel-step-3");
+            const badge1 = document.getElementById("step-badge-1");
+            const badge2 = document.getElementById("step-badge-2");
+            const badge3 = document.getElementById("step-badge-3");
+            const progress = document.getElementById("progress-bar-line");
+
+            [panel1, panel2, panel3].forEach(p => p.classList.add("hidden"));
+            [badge1, badge2, badge3].forEach(b => {
+                b.className = "w-9 h-9 rounded-full bg-slate-200 text-slate-600 font-bold flex items-center justify-center text-sm transition";
+            });
+
+            if (langkah === 1) {
+                panel1.classList.remove("hidden");
+                badge1.className = "w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-blue-500/30 transition";
+                progress.style.width = "0%";
+            } else if (langkah === 2) {
+                panel2.classList.remove("hidden");
+                badge1.className = "w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm transition";
+                badge2.className = "w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-blue-500/30 transition";
+                progress.style.width = "50%";
+                setTimeout(inisialisasiPeta, 100);
+            } else if (langkah === 3) {
+                panel3.classList.remove("hidden");
+                badge1.className = "w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm transition";
+                badge2.className = "w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm transition";
+                badge3.className = "w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-blue-500/30 transition";
+                progress.style.width = "100%";
+
+                // Update Ringkasan Step 3
+                document.getElementById("ringkasan-ai").textContent = `${hasilAiPrediksi} (${hasilAiConfidence}%)`;
+                document.getElementById("ringkasan-alamat").textContent = document.getElementById("lokasi-alamat").value || "-";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =====================================================================
+        // TAHAP 4: SUBMIT LAPORAN KE BACKEND
+        // =====================================================================
+        async function handleKirimLaporan(e) {
+            e.preventDefault();
+            if (!fileFotoTerpilih) {
+                alert("Foto bukti kerusakan wajib diunggah.");
+                keLangkah(1);
+                return;
+            }
+
+            const btnSubmit = document.getElementById("btn-kirim-laporan");
+            const errBox = document.getElementById("submit-error-box");
+            const errText = document.getElementById("submit-error-text");
+
+            errBox.classList.add("hidden");
+            btnSubmit.disabled = true;
+            btnSubmit.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Menerbitkan Tiket Laporan...</span>';
+
+            const formData = new FormData();
+            formData.append("foto", fileFotoTerpilih);
+            formData.append("nama_pelapor", document.getElementById("final-nama").value.trim());
+            formData.append("kontak_pelapor", document.getElementById("final-kontak").value.trim());
+            formData.append("latitude", koordinatAktif.lat);
+            formData.append("longitude", koordinatAktif.lng);
+            formData.append("alamat_lokasi", document.getElementById("lokasi-alamat").value.trim());
+            formData.append("catatan_warga", document.getElementById("final-catatan").value.trim());
+            formData.append("prediksi_ai", hasilAiPrediksi);
+            formData.append("confidence_ai", hasilAiConfidence);
+
+            try {
+                const res = await fetch("/api/lapor", {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await res.json();
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> <span>Kirim Laporan Resmi</span>';
+
+                if (res.ok && data.status === "success") {
+                    document.getElementById("modal-kode-tiket").textContent = data.kode_tiket;
+                    document.getElementById("modal-sukses-lapor").classList.remove("hidden");
+                } else {
+                    errBox.classList.remove("hidden");
+                    errText.textContent = data.pesan || "Gagal mengirimkan laporan.";
+                }
+            } catch (err) {
+                btnSubmit.disabled = false;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> <span>Kirim Laporan Resmi</span>';
+                errBox.classList.remove("hidden");
+                errText.textContent = "Gagal terhubung ke server: " + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

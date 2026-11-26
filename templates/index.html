@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoadGuard - Sistem Klasifikasi Kerusakan Jalan Berbasis AI</title>
+    <!-- TailwindCSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, rgba(243, 244, 246, 0.5) 90%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col gradient-bg">
+
+    <!-- NAVBAR -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
+                    <i class="fa-solid fa-road text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Road<span class="text-blue-600">Guard</span></span>
+                    <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">MobileNetV2 AI</span>
+                </div>
+            </div>
+            <nav class="flex items-center gap-4 sm:gap-6 text-sm font-medium text-slate-600">
+                <a href="/lapor" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Lapor Jalan</span>
+                </a>
+                <a href="/riwayat-laporan" class="hover:text-blue-600 transition hidden sm:inline">Riwayat Tiket</a>
+                <a href="#deteksi" class="hover:text-blue-600 transition hidden md:inline">Deteksi Citra</a>
+                <a href="#tim" class="hover:text-blue-600 transition hidden md:inline">Profil Tim</a>
+
+                {% if user_session and user_session.get('role') == 'pengawas' %}
+                    <a href="/pengawas/dashboard" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs flex items-center gap-1.5 border border-indigo-200 transition">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Dashboard PUPR</span>
+                    </a>
+                    <a href="/logout" class="text-xs text-rose-600 hover:text-rose-800 transition font-semibold" title="Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
+                {% elif user_session and user_session.get('role') == 'warga' %}
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs border border-blue-200 flex items-center gap-1">
+                            <i class="fa-solid fa-user text-[11px]"></i>
+                            <span>{{ user_session.get('user_nama') }}</span>
+                        </span>
+                        <a href="/logout" class="text-xs text-rose-600 hover:text-rose-800 transition font-semibold ml-1" title="Keluar">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="/login" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk / Lapor</span>
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- HERO TITLE -->
+        <div class="text-center max-w-3xl mx-auto mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                Sistem Deteksi Otomatis <br class="hidden sm:inline">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Kerusakan Permukaan Jalan</span>
+            </h1>
+            <p class="text-slate-600 text-base sm:text-lg mb-6">
+                Klasifikasi citra aspal jalan (<span class="font-semibold text-emerald-600">Jalan Mulus</span> vs <span class="font-semibold text-rose-600">Jalan Rusak</span>) menggunakan *Deep Learning Transfer Learning* yang dioptimasi untuk komputasi cepat dan andal.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <a href="/lapor" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Laporkan Kerusakan Jalan (Peta GPS)</span>
+                </a>
+                <a href="#deteksi" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-bolt text-amber-500"></i>
+                    <span>Uji Coba Cepat AI</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- DETEKSI SECTION -->
+        <section id="deteksi" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+            
+            <!-- INPUT CARD (LEFT / TOP) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                
+                <!-- TAB SELECTOR MODE -->
+                <div class="flex items-center gap-2 border-b border-slate-200 pb-3 mb-6">
+                    <button type="button" id="tab-mode-unggah" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 transition flex items-center gap-2 cursor-pointer shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Unggah Citra</span>
+                    </button>
+                    <button type="button" id="tab-mode-kamera" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Kamera Langsung</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </button>
+                </div>
+
+                <!-- KONTEN TAB 1: UNGGAH CITRA -->
+                <div id="konten-tab-unggah">
+                    <div class="mb-4">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-file-image text-blue-600"></i>
+                            Pilih Citra Permukaan Jalan
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            Pilih file gambar dari galeri perangkat Anda atau gunakan sampel resmi di bawah.
+                        </p>
+                    </div>
+
+                    <!-- DRAG & DROP AREA -->
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 sm:p-8 text-center cursor-pointer transition bg-slate-50/50 hover:bg-blue-50/30 flex flex-col items-center justify-center relative min-h-[230px]">
+                        
+                        <input type="file" id="file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+
+                        <!-- Placeholder View -->
+                        <div id="placeholder-view" class="flex flex-col items-center">
+                            <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
+                                <i class="fa-solid fa-image text-2xl"></i>
+                            </div>
+                            <p class="font-medium text-slate-700 text-sm sm:text-base mb-1">
+                                Tarik & Lepas gambar di sini, atau <span class="text-blue-600 font-semibold underline">Pilih Berkas</span>
+                            </p>
+                            <p class="text-xs text-slate-400">Mendukung format JPG, JPEG, PNG (Maksimal 16 MB)</p>
+                        </div>
+
+                        <!-- Preview View (Hidden by default) -->
+                        <div id="preview-container" class="hidden w-full flex flex-col items-center">
+                            <div class="relative max-h-64 max-w-full rounded-lg overflow-hidden border border-slate-200 shadow-inner">
+                                <img id="image-preview" src="#" alt="Preview" class="max-h-64 object-contain">
+                                <button type="button" id="btn-hapus-gambar" class="absolute top-2 right-2 bg-slate-900/70 hover:bg-rose-600 text-white w-8 h-8 rounded-full flex items-center justify-center transition z-20 text-xs shadow" title="Hapus Gambar">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <p id="nama-file" class="text-xs text-slate-500 mt-2 truncate max-w-xs font-mono"></p>
+                        </div>
+                    </div>
+
+                    <!-- OPTIONS -->
+                    <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium select-none">
+                            <input type="checkbox" id="check-fokus-aspal" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300">
+                            <span>Fokus Aspal Otomatis <span class="text-xs text-slate-400 font-normal">(Centang hanya jika area atas didominasi langit luas)</span></span>
+                        </label>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="button" id="btn-analisis" class="w-full mt-5 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed text-base cursor-pointer">
+                        <span id="btn-text">Analisis Kondisi Jalan</span>
+                        <i id="btn-icon" class="fa-solid fa-arrow-right"></i>
+                        <i id="btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden text-lg"></i>
+                    </button>
+
+                    <!-- QUICK TEST SAMPLE BUTTONS -->
+                    <div class="mt-6 pt-5 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
+                            Atau Uji Cepat dengan Sampel Resmi:
+                        </p>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="muatSampel('/static/contoh/sampel_rusak.jpg', 'sampel_rusak.jpg')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                Sampel Jalan Rusak
+                            </button>
+                            <button type="button" onclick="muatSampel('/static/contoh/sampel_mulus.jpg', 'sampel_mulus.jpg')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Sampel Jalan Mulus
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KONTEN TAB 2: KAMERA LANGSUNG -->
+                <div id="konten-tab-kamera" class="hidden">
+                    <div class="mb-4">
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-video text-blue-600"></i>
+                            Pindai Permukaan Jalan dengan Kamera
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500">
+                            Arahkan kamera ke permukaan aspal jalan. Posisikan aspal di dalam kotak target hijau untuk hasil terbaik.
+                        </p>
+                    </div>
+
+                    <!-- VIEWPORT KAMERA DENGAN BOUNDING BOX TARGET -->
+                    <div class="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center min-h-[280px]">
+                        
+                        <!-- Video Feed -->
+                        <video id="video-kamera" autoplay playsinline muted class="w-full h-72 sm:h-80 object-cover"></video>
+                        <canvas id="canvas-kamera" class="hidden"></canvas>
+
+                        <!-- Layar Non-Aktif (Sebelum Kamera Dibuka) -->
+                        <div id="kamera-placeholder" class="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-10">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-800 text-blue-400 flex items-center justify-center text-2xl mb-3 shadow">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                            <h3 class="text-white font-bold text-base mb-1">Kamera Belum Aktif</h3>
+                            <p class="text-xs text-slate-400 max-w-xs mb-5">
+                                Klik tombol di bawah untuk mengizinkan dan membuka feed webcam atau kamera ponsel Anda.
+                            </p>
+                            <button type="button" id="btn-buka-kamera" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-power-off"></i>
+                                Buka Kamera
+                            </button>
+                        </div>
+
+                        <!-- OVERLAY KOTAK TARGET ASPAL JALAN (Aktif Saat Kamera Menyala) -->
+                        <div id="overlay-target-kamera" class="hidden absolute pointer-events-none border-2 border-emerald-400 rounded-xl transition-all duration-300 shadow-[0_0_15px_rgba(52,211,153,0.3)] flex flex-col justify-between p-2"
+                             style="top: 25%; left: 20%; width: 60%; height: 50%;">
+                            <div class="flex items-center justify-between">
+                                <span id="label-target-box" class="text-[10px] sm:text-xs font-mono font-bold bg-emerald-500/90 text-white px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    <i class="fa-solid fa-crosshairs"></i> TARGET ASPAL JALAN
+                                </span>
+                                <span id="ping-target-box" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            </div>
+                            <div class="text-center">
+                                <span id="sub-target-box" class="text-[10px] text-white/90 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
+                                    Penuhi kotak ini dengan tekstur aspal
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- LIVE BADGE INDIKATOR DI ATAS VIDEO -->
+                        <div id="badge-live-stream" class="hidden absolute top-3 left-3 bg-red-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow backdrop-blur-sm">
+                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                            LIVE STREAM
+                        </div>
+
+                    </div>
+
+                    <!-- KONTROL KAMERA -->
+                    <div id="panel-kontrol-kamera" class="hidden mt-4 flex flex-col gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Tombol Jepret & Analisis -->
+                            <button type="button" id="btn-jepret-analisis" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer text-sm">
+                                <i class="fa-solid fa-camera-retro"></i>
+                                <span>Ambil Foto & Analisis</span>
+                            </button>
+
+                            <!-- Tombol Tutup Kamera -->
+                            <div class="flex gap-2">
+                                <button type="button" id="btn-ganti-kamera" class="flex-1 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-300 transition flex items-center justify-center gap-1.5 cursor-pointer text-xs sm:text-sm" title="Ganti Kamera Depan/Belakang">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    <span>Ganti Kamera</span>
+                                </button>
+                                <button type="button" id="btn-tutup-kamera" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer text-xs sm:text-sm" title="Matikan Kamera">
+                                    <i class="fa-solid fa-stop"></i>
+                                    <span>Tutup</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pindai Otomatis (Live Scanning Interval) -->
+                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium select-none">
+                                <input type="checkbox" id="check-live-scan" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300">
+                                <span>Mode Pindai Otomatis <span class="text-xs text-slate-400 font-normal">(Analisis berkala setiap 1.5 detik)</span></span>
+                            </label>
+                            <span id="indicator-auto-scan" class="hidden text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <i class="fa-solid fa-spinner fa-spin"></i> AKTIF
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RESULT PANEL (RIGHT / BOTTOM) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- RESULT CARD -->
+                <div id="panel-hasil" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 min-h-[350px] flex flex-col justify-center">
+                    
+                    <!-- INITIAL IDLE STATE -->
+                    <div id="state-idle" class="text-center py-8">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-chart-pie text-2xl"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-base mb-1">Menunggu Citra Masukan</h3>
+                        <p class="text-xs text-slate-400 max-w-xs mx-auto">
+                            Unggah foto jalan di sebelah kiri dan klik "Analisis Kondisi Jalan" untuk melihat diagnosis AI.
+                        </p>
+                    </div>
+
+                    <!-- PREDICTION RESULT CONTENT (Hidden initially) -->
+                    <div id="state-result" class="hidden flex flex-col">
+                        
+                        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Diagnosis AI</span>
+                            <div class="flex items-center gap-2">
+                                <span id="badge-engine" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="fa-solid fa-bolt text-blue-500"></i> <span id="engine-teks">ONNX Runtime</span>
+                                </span>
+                                <span id="badge-durasi" class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                                    <i class="fa-regular fa-clock mr-1"></i> <span id="durasi-teks">--</span> ms
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- BADGE PREDIKSI -->
+                        <div id="badge-status-container" class="rounded-2xl p-5 mb-5 flex items-center gap-4 transition">
+                            <div id="icon-status" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm"></div>
+                            <div>
+                                <span class="text-xs uppercase font-bold tracking-wider opacity-75 block" id="sub-status-teks">Status Deteksi</span>
+                                <h3 id="label-prediksi" class="text-xl sm:text-2xl font-extrabold tracking-tight">--</h3>
+                            </div>
+                        </div>
+
+                        <!-- CONFIDENCE SCORE PROGRESS BAR -->
+                        <div class="mb-5">
+                            <div class="flex justify-between items-center text-sm font-semibold mb-1.5">
+                                <span class="text-slate-700">Tingkat Keyakinan (*Confidence*)</span>
+                                <span id="confidence-teks" class="font-mono text-base font-bold">--%</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
+                                <div id="confidence-bar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- PROBABILITY BREAKDOWN -->
+                        <div class="grid grid-cols-2 gap-3 mb-5">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                                <span class="text-xs text-slate-500 block mb-0.5">Probabilitas Rusak</span>
+                                <span id="prob-rusak-teks" class="text-base font-bold font-mono text-rose-600">--%</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                                <span class="text-xs text-slate-500 block mb-0.5">Probabilitas Mulus</span>
+                                <span id="prob-mulus-teks" class="text-base font-bold font-mono text-emerald-600">--%</span>
+                            </div>
+                        </div>
+
+                        <!-- NOTE / GATEKEEPER INFO -->
+                        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
+                            <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
+                            <span id="catatan-gatekeeper">--</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CARA KERJA & METODOLOGI SECTION -->
+        <section id="metodologi" class="mb-16">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">Arsitektur & Rekayasa</span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Bagaimana RoadGuard Bekerja?</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold mb-4">
+                        1
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Smart Road Gatekeeper</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Citra diperiksa terlebih dahulu pada ruang warna HSV untuk memverifikasi nilai saturasi aspal. Gambar non-jalan (wajah, ruangan, benda) otomatis disaring untuk mencegah salah prediksi.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">
+                        2
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">MobileNetV2 Backbone</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Fitur visual diekstraksi menggunakan backbone *MobileNetV2* berbobot ImageNet dengan teknik *Depthwise Separable Convolution* yang sangat ringan (&lt; 15 MB) dan efisien di CPU.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-4">
+                        3
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-base mb-2">Classification Head</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Layer kustom (Dropout 0.3, Linear 128 ReLU, Linear 2 Softmax) menghasilkan probabilitas biner dengan akurasi validasi mencapai <strong>94.29%</strong> dan ROC-AUC <strong>0.9504</strong>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIM PENGEMBANG SECTION -->
+        <section id="tim" class="mb-12">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">Kolaborasi Tim</span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Tim Pengembang RoadGuard</h2>
+                <p class="text-slate-500 text-sm mt-1">Mata Kuliah: Pengembangan Aplikasi Berbasis AI</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Anggota 1 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                        1
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Anggota 1</h3>
+                    <p class="text-xs font-semibold text-blue-600 mb-2">Data Engineer & Pipeline Lead</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Ekstraksi video mentah (16 video), penyaringan kualitas citra Computer Vision, kurasi dataset seimbang (RDDC 2024 & Primer), serta pipeline augmentasi.
+                    </p>
+                </div>
+
+                <!-- Anggota 2 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                        2
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Anggota 2</h3>
+                    <p class="text-xs font-semibold text-indigo-600 mb-2">AI / Deep Learning Specialist</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Perancangan Transfer Learning MobileNetV2, pelatihan 2 fase (Warm-Up & Fine-Tuning), optimasi AdamW, evaluasi metrik (Confusion Matrix & ROC-AUC).
+                    </p>
+                </div>
+
+                <!-- Anggota 3 -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                        3
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">Anggota 3</h3>
+                    <p class="text-xs font-semibold text-emerald-600 mb-2">Fullstack & Deployment Lead</p>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Pengembangan Web App Flask responsif, integrasi pipeline inferensi, deployment WSGI PythonAnywhere, perancangan antarmuka pengguna (UI/UX).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>&copy; 2026 RoadGuard - Sistem Klasifikasi Kerusakan Jalan Berbasis AI. Dibuat dengan Agile Scrum.</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script src="/static/js/main.js?v=20261126_4"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+REKAPITULASI METRIK EVALUASI MODEL ROADGUARD (TEST SET INDEPENDEN)
+======================================================================
+Total Sampel Uji : 142 citra (50:50 seimbang)
+Akurasi Total    : 88.03%
+ROC-AUC Score    : 0.9504
+
+Tabel Evaluasi:
+Kelas                Precision (%)   Recall (%)      F1-Score (%)   
+-----------------------------------------------------------------
+Jalan Rusak          95.00           80.28           87.02          
+Jalan Tidak Rusak    82.93           95.77           88.89          
+-----------------------------------------------------------------
+
+Confusion Matrix:
+TP: 57 | FN: 14
+FP: 3 | TN: 68

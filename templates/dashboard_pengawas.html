@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard Pengawas - RoadGuard AI</title>
+    <!-- TailwindCSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        #peta-sebaran { z-index: 10; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- TOPBAR PENGAWAS -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-xl tracking-tight text-white">Road<span class="text-blue-400">Guard</span></span>
+                        <span class="px-2 py-0.5 text-xs font-semibold bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 rounded-full">PUPR Workspace</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Pusat Triase & Penanganan Infrastruktur Jalan</span>
+                </div>
+            </div>
+
+            <!-- PROFIL PETUGAS, EKSPOR & LOGOUT -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <a href="/pengawas/ekspor-csv" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm" title="Unduh CSV Rekap Laporan Bulanan">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span class="hidden sm:inline">Ekspor CSV</span>
+                </a>
+
+                <a href="/" class="text-xs text-slate-300 hover:text-white transition hidden md:flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <i class="fa-solid fa-home text-blue-400"></i>
+                    <span>Portal Beranda</span>
+                </a>
+                
+                <div class="flex items-center gap-3 border-l border-slate-700 pl-4">
+                    <div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-inner">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div class="hidden sm:block text-left">
+                        <p class="text-xs font-bold text-white leading-tight">{{ petugas.petugas_nama }}</p>
+                        <p class="text-[11px] text-slate-400">NIP: {{ petugas.petugas_nip }}</p>
+                    </div>
+                    <a href="/logout" class="ml-2 px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-semibold transition flex items-center gap-1.5" title="Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- HEADER SAMBUTAN & METRIK RINGKASAN -->
+        <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Executive Dashboard Pengawas</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Selamat bertugas, <b>{{ petugas.petugas_nama }}</b> ({{ petugas.petugas_jabatan }}).
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/pengawas/ekspor-csv" class="px-4 py-2 bg-white border border-slate-300 hover:border-emerald-500 text-slate-700 hover:text-emerald-700 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-download text-emerald-600"></i>
+                    <span>Unduh Rekap Laporan Bulanan (CSV)</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 KARTU METRIK STATISTIK -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <!-- Total Laporan -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Laporan</p>
+                    <p class="text-2xl font-extrabold text-slate-900 mt-0.5">{{ stats.total }}</p>
+                    <span class="text-[11px] text-blue-600 font-semibold">Semua tiket tercatat</span>
+                </div>
+            </div>
+
+            <!-- Perlu Audit / Verifikasi -->
+            <div class="bg-white rounded-2xl p-5 border border-amber-200 bg-amber-50/20 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-amber-700 uppercase tracking-wider">Perlu Audit</p>
+                    <p class="text-2xl font-extrabold text-amber-900 mt-0.5">{{ stats.pending }}</p>
+                    <span class="text-[11px] text-amber-600 font-semibold">Menunggu Verifikasi</span>
+                </div>
+            </div>
+
+            <!-- Sedang Dikerjakan -->
+            <div class="bg-white rounded-2xl p-5 border border-indigo-200 bg-indigo-50/20 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-person-digging"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-indigo-700 uppercase tracking-wider">Pengerjaan</p>
+                    <p class="text-2xl font-extrabold text-indigo-900 mt-0.5">{{ stats.pengerjaan }}</p>
+                    <span class="text-[11px] text-indigo-600 font-semibold">Disetujui / Di Lapangan</span>
+                </div>
+            </div>
+
+            <!-- Selesai -->
+            <div class="bg-white rounded-2xl p-5 border border-emerald-200 bg-emerald-50/20 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Tuntas</p>
+                    <p class="text-2xl font-extrabold text-emerald-900 mt-0.5">{{ stats.selesai }}</p>
+                    <span class="text-[11px] text-emerald-600 font-semibold">Perbaikan Selesai</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PETA SEBARAN & ANALISIS GEOSPASIAL DINAS PUPR -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-8">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-indigo-600"></i>
+                        <span>Peta Analisis & Sebaran Kerusakan Jalan Wilayah</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Pemetaan spasial titik kerusakan untuk perencanaan alokasi logistik dan pengaspalan ulang.</p>
+                </div>
+                <!-- Controls & Legend -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="p-1 bg-slate-100 rounded-xl flex items-center gap-1 text-xs font-bold border border-slate-200">
+                        <button type="button" id="btn-mode-markers" onclick="gantiModePeta('markers')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-location-dot text-blue-600 mr-1"></i> Pin Marker
+                        </button>
+                        <button type="button" id="btn-mode-heatmap" onclick="gantiModePeta('heatmap')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            <i class="fa-solid fa-fire text-rose-500 mr-1"></i> Heatmap Kepadatan
+                        </button>
+                    </div>
+
+                    <div class="hidden md:flex items-center gap-3 text-xs font-medium border-l border-slate-200 pl-3">
+                        <span class="inline-flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Darurat</span>
+                        <span class="inline-flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Sedang</span>
+                        <span class="inline-flex items-center gap-1 text-blue-600"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Rendah</span>
+                        <span class="inline-flex items-center gap-1 text-emerald-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Tuntas</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-inner">
+                <div id="peta-sebaran" class="h-80 w-full bg-slate-100"></div>
+            </div>
+        </div>
+
+        <!-- TABEL ANTREAN LAPORAN TIKET -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            
+            <!-- HEADER TABEL & FILTER -->
+            <div class="p-5 sm:p-6 border-b border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-list-check text-blue-600"></i>
+                        <span>Antrean Triase & Manajemen Laporan</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Audit validitas foto AI, tinjau titik GPS, dan tentukan tindakan dinas.</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                    <!-- Pencarian Cepat -->
+                    <div class="relative w-full sm:w-60">
+                        <input type="text" id="cari-tiket-input" onkeyup="cariTiketTabel()" placeholder="Cari kode, jalan, pelapor..." class="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:border-blue-500 focus:bg-white transition">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                    </div>
+
+                    <!-- FILTER STATUS TABS -->
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold overflow-x-auto">
+                        <button type="button" onclick="filterTabel('SEMUA')" class="filter-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm" data-filter="SEMUA">Semua</button>
+                        <button type="button" onclick="filterTabel('MENUNGGU_VERIFIKASI')" class="filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="MENUNGGU_VERIFIKASI">Pending</button>
+                        <button type="button" onclick="filterTabel('DISETUJUI')" class="filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="DISETUJUI">Disetujui</button>
+                        <button type="button" onclick="filterTabel('SEDANG_DIKERJAKAN')" class="filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="SEDANG_DIKERJAKAN">Pengerjaan</button>
+                        <button type="button" onclick="filterTabel('SELESAI')" class="filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="SELESAI">Selesai</button>
+                    </div>
+                </div>
+            </div>
+                    <button type="button" onclick="filterTabel('SEDANG_DIKERJAKAN')" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="SEDANG_DIKERJAKAN">Pengerjaan</button>
+                    <button type="button" onclick="filterTabel('SELESAI')" class="filter-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900" data-filter="SELESAI">Selesai</button>
+                </div>
+            </div>
+
+            <!-- TABEL RESPONSIF -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[11px] border-b border-slate-200">
+                        <tr>
+                            <th class="py-3.5 px-4 sm:px-6">Kode Tiket</th>
+                            <th class="py-3.5 px-4">Bukti Visual</th>
+                            <th class="py-3.5 px-4">Validasi AI</th>
+                            <th class="py-3.5 px-4">Lokasi & Alamat</th>
+                            <th class="py-3.5 px-4">Pelapor</th>
+                            <th class="py-3.5 px-4">Status & Urgensi</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-center">Aksi Manajemen</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100" id="daftar-tiket">
+                        {% if tiket_list %}
+                            {% for t in tiket_list %}
+                            <tr class="hover:bg-slate-50/80 transition baris-tiket" data-status="{{ t.status }}">
+                                <!-- Kode Tiket -->
+                                <td class="py-4 px-4 sm:px-6 font-mono font-bold text-blue-600 whitespace-nowrap">
+                                    {{ t.kode_tiket }}
+                                    <span class="block text-[11px] text-slate-400 font-sans font-normal mt-0.5">{{ t.waktu_lapor }}</span>
+                                </td>
+
+                                <!-- Bukti Visual -->
+                                <td class="py-4 px-4">
+                                    <img src="{{ t.foto_kerusakan }}" alt="Bukti" class="w-14 h-14 object-cover rounded-xl border border-slate-200 shadow-sm cursor-pointer hover:scale-105 transition" onclick="bukaModalFoto('{{ t.foto_kerusakan }}', '{{ t.kode_tiket }}')">
+                                </td>
+
+                                <!-- Validasi AI -->
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    {% if t.prediksi_ai == 'Jalan Rusak' %}
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                            <span>{{ t.prediksi_ai }}</span>
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <i class="fa-solid fa-circle-check"></i>
+                                            <span>{{ t.prediksi_ai }}</span>
+                                        </span>
+                                    {% endif %}
+                                    <span class="block text-[11px] text-slate-500 mt-1 font-mono">Conf: {{ t.confidence_ai }}%</span>
+                                </td>
+
+                                <!-- Lokasi -->
+                                <td class="py-4 px-4 max-w-xs">
+                                    <p class="font-semibold text-slate-800 line-clamp-2 text-xs leading-relaxed">{{ t.alamat_lokasi }}</p>
+                                    <a href="https://www.google.com/maps?q={{ t.latitude }},{{ t.longitude }}" target="_blank" class="text-[11px] text-blue-600 hover:underline flex items-center gap-1 mt-1 font-mono">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                        <span>{{ "%.4f"|format(t.latitude) }}, {{ "%.4f"|format(t.longitude) }}</span>
+                                    </a>
+                                </td>
+
+                                <!-- Pelapor -->
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    <p class="font-bold text-slate-800 text-xs">{{ t.nama_pelapor }}</p>
+                                    <span class="text-[11px] text-slate-500 font-mono">{{ t.kontak_pelapor }}</span>
+                                </td>
+
+                                <!-- Status & Urgensi -->
+                                <td class="py-4 px-4 whitespace-nowrap">
+                                    {% if t.status == 'MENUNGGU_VERIFIKASI' %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                            <i class="fa-solid fa-clock mr-1"></i>Menunggu Audit
+                                        </span>
+                                    {% elif t.status == 'DISETUJUI' %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                                            <i class="fa-solid fa-check mr-1"></i>Disetujui
+                                        </span>
+                                    {% elif t.status == 'SEDANG_DIKERJAKAN' %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                            <i class="fa-solid fa-person-digging mr-1"></i>Pengerjaan
+                                        </span>
+                                    {% elif t.status == 'SELESAI' %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                            <i class="fa-solid fa-check-double mr-1"></i>Selesai
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
+                                            <i class="fa-solid fa-ban mr-1"></i>Ditolak
+                                        </span>
+                                    {% endif %}
+
+                                    {% if t.severity %}
+                                        <span class="block text-[11px] font-bold text-rose-600 mt-1 uppercase tracking-wide">
+                                            Urgensi: {{ t.severity }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Aksi Manajemen Petugas Sesuai Tahap Siklus Hidup -->
+                                <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
+                                    {% if t.status == 'MENUNGGU_VERIFIKASI' %}
+                                        <button type="button" onclick="bukaAuditModal('{{ t.kode_tiket }}', '{{ t.nama_pelapor }}', '{{ t.prediksi_ai }}', '{{ t.confidence_ai }}', '{{ t.alamat_lokasi }}', '{{ t.catatan_warga }}', '{{ t.foto_kerusakan }}', {{ t.latitude }}, {{ t.longitude }})" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 mx-auto cursor-pointer">
+                                            <i class="fa-solid fa-sliders"></i>
+                                            <span>Audit Tiket</span>
+                                        </button>
+                                    {% elif t.status == 'DISETUJUI' %}
+                                        <button type="button" onclick="kirimTimPengerjaan('{{ t.kode_tiket }}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 mx-auto cursor-pointer">
+                                            <i class="fa-solid fa-person-digging"></i>
+                                            <span>Disposisi Tim</span>
+                                        </button>
+                                    {% elif t.status == 'SEDANG_DIKERJAKAN' %}
+                                        <button type="button" onclick="bukaModalSelesai('{{ t.kode_tiket }}', '{{ t.alamat_lokasi }}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition flex items-center gap-1.5 mx-auto cursor-pointer">
+                                            <i class="fa-solid fa-check-circle"></i>
+                                            <span>Tandai Selesai</span>
+                                        </button>
+                                    {% elif t.status == 'SELESAI' %}
+                                        <button type="button" onclick="bukaModalBeforeAfter('{{ t.kode_tiket }}', '{{ t.foto_kerusakan }}', '{{ t.foto_perbaikan }}', '{{ t.catatan_perbaikan }}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition flex items-center gap-1.5 mx-auto cursor-pointer">
+                                            <i class="fa-solid fa-images"></i>
+                                            <span>Before vs After</span>
+                                        </button>
+                                    {% else %}
+                                        <span class="text-xs text-rose-500 font-semibold italic">{{ t.alasan_penolakan or 'Tiket Ditolak' }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-12 text-slate-400">
+                                    <i class="fa-solid fa-clipboard-list text-3xl mb-2 text-slate-300"></i>
+                                    <p class="text-sm">Belum ada antrean tiket laporan jalan.</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER PENGAWAS -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+        <p>&copy; 2026 RoadGuard - Sistem Pengawasan & Penanganan Infrastruktur Jalan (Bina Marga PUPR)</p>
+    </footer>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 1: AUDIT & DISPOSISI TIKET (SETUJUI vs TOLAK) -->
+    <!-- ================================================================= -->
+    <div id="modal-audit" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative max-w-xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+            <div class="p-6 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-blue-400"></i>
+                        <span>Audit & Verifikasi Lapangan Tiket</span>
+                    </h3>
+                    <p id="audit-kode-tiket" class="text-xs font-mono text-blue-300 mt-0.5">#RG-000000-000</p>
+                </div>
+                <button type="button" onclick="tutupAuditModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs sm:text-sm">
+                <!-- Data Ringkasan Tiket -->
+                <div class="flex items-start gap-4 p-3.5 bg-slate-50 rounded-2xl border border-slate-200">
+                    <img id="audit-foto-preview" src="#" alt="Bukti" class="w-24 h-24 object-cover rounded-xl border border-slate-200 shadow-sm shrink-0">
+                    <div class="space-y-1 text-xs w-full">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Pelapor:</span>
+                            <span id="audit-pelapor" class="font-bold text-slate-800">--</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Prediksi AI:</span>
+                            <span id="audit-ai" class="font-bold text-blue-600">--</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Alamat / Lokasi:</span>
+                            <p id="audit-alamat" class="font-semibold text-slate-800 line-clamp-2">--</p>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Catatan Warga:</span>
+                            <p id="audit-catatan" class="italic text-slate-600">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mini Map Lokasi Kerusakan di Modal Audit -->
+                <div class="rounded-2xl overflow-hidden border border-slate-200">
+                    <div class="px-3 py-1.5 bg-slate-100 text-[11px] font-bold text-slate-700 flex items-center justify-between">
+                        <span><i class="fa-solid fa-map-pin text-rose-500 mr-1"></i> Titik Lokasi Peta Pelapor</span>
+                        <span id="audit-latlng-text" class="font-mono text-slate-500">--</span>
+                    </div>
+                    <div id="audit-mini-map" class="h-32 w-full bg-slate-100"></div>
+                </div>
+
+                <!-- Form Keputusan Audit -->
+                <div class="border-t border-slate-200 pt-4 space-y-3">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Keputusan Audit Pengawas</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="btn-pilih-setujui" onclick="pilihAksiAudit('SETUJUI')" class="py-2.5 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Setujui Laporan</span>
+                        </button>
+                        <button type="button" id="btn-pilih-tolak" onclick="pilihAksiAudit('TOLAK')" class="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-600 hover:border-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            <span>Tolak Laporan</span>
+                        </button>
+                    </div>
+
+                    <!-- Panel Opsi Setujui -->
+                    <div id="panel-opsi-setujui" class="space-y-3 p-3 bg-emerald-50/50 rounded-xl border border-emerald-200">
+                        <div>
+                            <label class="block text-[11px] font-bold text-emerald-900 uppercase tracking-wider mb-1">Tingkat Urgensi Kerusakan (Severity)</label>
+                            <select id="audit-severity" class="w-full p-2 bg-white border border-emerald-300 rounded-lg text-xs font-semibold text-slate-800 outline-none">
+                                <option value="DARURAT">🚨 DARURAT (Lubang dalam berbahaya / mengancam keselamatan)</option>
+                                <option value="SEDANG" selected>⚠️ SEDANG (Retak buaya / aspal amblas)</option>
+                                <option value="RENDAH">ℹ️ RENDAH (Retak rambut permukaan / penanganan berkala)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-emerald-900 uppercase tracking-wider mb-1">Target Jadwal Pengerjaan (SLA)</label>
+                            <input type="date" id="audit-sla" class="w-full p-2 bg-white border border-emerald-300 rounded-lg text-xs font-semibold text-slate-800 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Panel Opsi Tolak -->
+                    <div id="panel-opsi-tolak" class="hidden space-y-3 p-3 bg-rose-50/50 rounded-xl border border-rose-200">
+                        <label class="block text-[11px] font-bold text-rose-900 uppercase tracking-wider mb-1">Alasan Penolakan</label>
+                        <select id="audit-alasan-tolak" class="w-full p-2 bg-white border border-rose-300 rounded-lg text-xs font-semibold text-slate-800 outline-none">
+                            <option value="Bukan Kerusakan Jalan">Bukan Kerusakan Jalan (Foto objek non-infrastruktur / spam)</option>
+                            <option value="Laporan Duplikat di Titik yang Sama">Laporan Duplikat di Titik yang Sama (Radius < 15 meter)</option>
+                            <option value="Foto Buram / Tidak Jelas">Foto Buram / Tidak Dapat Diidentifikasi</option>
+                            <option value="Di Luar Wilayah Pengawasan">Di Luar Yurisdiksi / Wilayah Dinas PUPR</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" onclick="tutupAuditModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="btn-submit-audit" onclick="kirimKeputusanAudit()" class="px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow transition cursor-pointer">
+                    Konfirmasi Audit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 2: CLOSING TIKET & UNGGAH BUKTI SELESAI (AFTER) -->
+    <!-- ================================================================= -->
+    <div id="modal-selesai" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative max-w-lg w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+            <div class="p-6 bg-slate-900 text-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        <span>Penyelesaian & Penutupan Tiket</span>
+                    </h3>
+                    <p id="selesai-kode-tiket" class="text-xs font-mono text-emerald-300 mt-0.5">#RG-000000-000</p>
+                </div>
+                <button type="button" onclick="tutupModalSelesai()" class="text-slate-400 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-selesai-tiket" onsubmit="handleKirimSelesai(event)" class="p-6 space-y-4 text-xs sm:text-sm">
+                <div>
+                    <p class="text-xs text-slate-500 mb-2">Lokasi Penanganan:</p>
+                    <p id="selesai-alamat" class="font-bold text-slate-800 text-xs p-2.5 bg-slate-50 rounded-xl border border-slate-200">--</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Foto Bukti Perbaikan Fisik (After / Hasil Hotmix)
+                    </label>
+                    <input type="file" id="selesai-foto" accept="image/*" required class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Catatan Pekerjaan Tim Lapangan
+                    </label>
+                    <textarea id="selesai-catatan" rows="3" required placeholder="Contoh: Penambalan aspal hotmix dan pemadatan roller selesai pada 26 Nov 2026. Permukaan kembali rata." class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs outline-none focus:border-emerald-500"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="tutupModalSelesai()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-submit-selesai" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Tandai Selesai & Terbitkan Bukti</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 3: BEFORE VS AFTER PREVIEW -->
+    <!-- ================================================================= -->
+    <div id="modal-before-after" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="relative max-w-2xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl p-6">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-800">Komparasi Akuntabilitas Fisik (Before vs After)</h3>
+                    <p id="ba-kode" class="text-xs font-mono text-blue-600 font-bold mt-0.5">#RG-000000-000</p>
+                </div>
+                <button type="button" onclick="tutupModalBeforeAfter()" class="text-slate-400 hover:text-rose-600 text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider block mb-1">Sebelum (Foto Pelapor)</span>
+                    <img id="ba-img-before" src="#" alt="Before" class="w-full h-48 object-cover rounded-2xl border border-slate-200 shadow-inner">
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block mb-1">Sesudah (Hasil PUPR)</span>
+                    <img id="ba-img-after" src="#" alt="After" class="w-full h-48 object-cover rounded-2xl border-2 border-emerald-400 shadow-md">
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                <span class="font-bold text-slate-700 block mb-0.5">Catatan Perbaikan:</span>
+                <p id="ba-catatan" class="text-slate-600 italic">--</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FOTO TUNGGAL BESAR -->
+    <div id="modal-foto" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="relative max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl p-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+                <h3 id="modal-foto-judul" class="text-sm font-bold text-slate-800">Bukti Visual</h3>
+                <button type="button" onclick="tutupModalFoto()" class="text-slate-400 hover:text-rose-600 text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <img id="modal-foto-img" src="#" alt="Bukti Visual" class="w-full max-h-[70vh] object-contain rounded-xl">
+        </div>
+    </div>
+
+    <!-- Leaflet.js Library & Heatmap Plugin -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+    <!-- JAVASCRIPT CONTROLLER DASHBOARD -->
+    <script>
+        let kodeTiketAuditAktif = null;
+        let aksiAuditTerpilih = "SETUJUI";
+        let kodeTiketSelesaiAktif = null;
+        let petaSebaranInstance = null;
+        let markersGroup = null;
+        let heatLayerGroup = null;
+        let auditMiniMap = null;
+        let auditMiniMarker = null;
+        let modePetaAktif = "markers";
+        let cacheDataPeta = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Pasang SLA default hari ini + 3 hari
+            const tgl = new Date();
+            tgl.setDate(tgl.getDate() + 3);
+            document.getElementById("audit-sla").value = tgl.toISOString().split("T")[0];
+
+            // Inisialisasi Peta Sebaran
+            inisialisasiPetaSebaran();
+        });
+
+        // 1. Peta Analisis Sebaran Geospasial
+        async function inisialisasiPetaSebaran() {
+            if (petaSebaranInstance) return;
+
+            petaSebaranInstance = L.map("peta-sebaran").setView([-6.90389, 107.61861], 12);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(petaSebaranInstance);
+
+            markersGroup = L.layerGroup().addTo(petaSebaranInstance);
+
+            try {
+                const res = await fetch("/api/pengawas/peta-sebaran");
+                const hasil = await res.json();
+                if (hasil.status === "success" && hasil.data.length > 0) {
+                    cacheDataPeta = hasil.data;
+                    renderLapisanPeta();
+                }
+            } catch (e) {
+                console.error("Gagal memuat titik peta sebaran:", e);
+            }
+        }
+
+        function renderLapisanPeta() {
+            markersGroup.clearLayers();
+            if (heatLayerGroup) {
+                petaSebaranInstance.removeLayer(heatLayerGroup);
+            }
+
+            const boundsGroup = [];
+            const heatData = [];
+
+            cacheDataPeta.forEach(t => {
+                let warnaPin = "#3b82f6";
+                let intensitas = 0.4;
+                if (t.status === "SELESAI") {
+                    warnaPin = "#10b981";
+                    intensitas = 0.2;
+                } else if (t.severity === "DARURAT") {
+                    warnaPin = "#ef4444";
+                    intensitas = 1.0;
+                } else if (t.severity === "SEDANG") {
+                    warnaPin = "#f59e0b";
+                    intensitas = 0.7;
+                }
+
+                const circle = L.circleMarker([t.latitude, t.longitude], {
+                    radius: 8,
+                    fillColor: warnaPin,
+                    color: "#ffffff",
+                    weight: 2,
+                    opacity: 1,
+                    fillOpacity: 0.85
+                });
+
+                circle.bindPopup(`
+                    <div class="text-xs">
+                        <b class="text-blue-600 font-mono">${t.kode_tiket}</b><br>
+                        <span>${t.alamat_lokasi}</span><br>
+                        <span class="font-bold">Status: ${t.status}</span><br>
+                        <span>Urgensi: ${t.severity || '-'}</span><br>
+                        <span>Hasil AI: ${t.prediksi_ai} (${t.confidence_ai}%)</span>
+                    </div>
+                `);
+
+                markersGroup.addLayer(circle);
+                boundsGroup.push([t.latitude, t.longitude]);
+                heatData.push([t.latitude, t.longitude, intensitas]);
+            });
+
+            if (window.L && L.heatLayer) {
+                heatLayerGroup = L.heatLayer(heatData, {
+                    radius: 25,
+                    blur: 15,
+                    maxZoom: 16
+                });
+            }
+
+            if (modePetaAktif === "heatmap" && heatLayerGroup) {
+                petaSebaranInstance.removeLayer(markersGroup);
+                petaSebaranInstance.addLayer(heatLayerGroup);
+            }
+
+            if (boundsGroup.length > 0) {
+                petaSebaranInstance.fitBounds(boundsGroup, { padding: [30, 30] });
+            }
+        }
+
+        function gantiModePeta(mode) {
+            modePetaAktif = mode;
+            const btnMarkers = document.getElementById("btn-mode-markers");
+            const btnHeatmap = document.getElementById("btn-mode-heatmap");
+
+            if (mode === "markers") {
+                btnMarkers.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition font-bold";
+                btnHeatmap.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                if (heatLayerGroup) petaSebaranInstance.removeLayer(heatLayerGroup);
+                petaSebaranInstance.addLayer(markersGroup);
+            } else {
+                btnHeatmap.className = "px-3 py-1.5 rounded-lg bg-rose-600 text-white shadow-sm transition font-bold";
+                btnMarkers.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                petaSebaranInstance.removeLayer(markersGroup);
+                if (heatLayerGroup) petaSebaranInstance.addLayer(heatLayerGroup);
+            }
+        }
+
+        function cariTiketTabel() {
+            const q = document.getElementById("cari-tiket-input").value.toLowerCase();
+            const baris = document.querySelectorAll('.baris-tiket');
+            baris.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(q)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // 2. Filter Tabel
+        function filterTabel(status) {
+            const baris = document.querySelectorAll('.baris-tiket');
+            const btns = document.querySelectorAll('.filter-btn');
+
+            btns.forEach(b => {
+                if (b.dataset.filter === status) {
+                    b.className = "filter-btn px-2.5 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm font-bold";
+                } else {
+                    b.className = "filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            baris.forEach(row => {
+                const s = row.dataset.status;
+                if (status === 'SEMUA') {
+                    row.style.display = '';
+                } else if (s === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // 3. Modal Audit (Setujui vs Tolak)
+        function bukaAuditModal(kode, pelapor, ai, conf, alamat, catatan, foto, lat, lng) {
+            kodeTiketAuditAktif = kode;
+            document.getElementById('audit-kode-tiket').textContent = kode;
+            document.getElementById('audit-pelapor').textContent = pelapor;
+            document.getElementById('audit-ai').textContent = `${ai} (${conf}%)`;
+            document.getElementById('audit-alamat').textContent = alamat;
+            document.getElementById('audit-catatan').textContent = catatan || 'Tidak ada catatan pelengkap.';
+            document.getElementById('audit-foto-preview').src = foto;
+            document.getElementById('audit-latlng-text').textContent = (lat && lng) ? `${parseFloat(lat).toFixed(5)}, ${parseFloat(lng).toFixed(5)}` : '--';
+            pilihAksiAudit('SETUJUI');
+            document.getElementById('modal-audit').classList.remove('hidden');
+
+            if (lat && lng) {
+                renderMiniMapAudit(parseFloat(lat), parseFloat(lng));
+            }
+        }
+
+        function renderMiniMapAudit(lat, lng) {
+            setTimeout(() => {
+                if (!auditMiniMap) {
+                    auditMiniMap = L.map("audit-mini-map").setView([lat, lng], 16);
+                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(auditMiniMap);
+                    auditMiniMarker = L.marker([lat, lng]).addTo(auditMiniMap);
+                } else {
+                    auditMiniMap.invalidateSize();
+                    auditMiniMap.setView([lat, lng], 16);
+                    if (auditMiniMarker) {
+                        auditMiniMarker.setLatLng([lat, lng]);
+                    } else {
+                        auditMiniMarker = L.marker([lat, lng]).addTo(auditMiniMap);
+                    }
+                }
+            }, 250);
+        }
+            document.getElementById('audit-catatan').textContent = catatan || 'Tidak ada catatan pelengkap.';
+            document.getElementById('audit-foto-preview').src = foto;
+            pilihAksiAudit('SETUJUI');
+            document.getElementById('modal-audit').classList.remove('hidden');
+        }
+
+        function tutupAuditModal() {
+            document.getElementById('modal-audit').classList.add('hidden');
+            kodeTiketAuditAktif = null;
+        }
+
+        function pilihAksiAudit(aksi) {
+            aksiAuditTerpilih = aksi;
+            const btnSetujui = document.getElementById('btn-pilih-setujui');
+            const btnTolak = document.getElementById('btn-pilih-tolak');
+            const panelSetujui = document.getElementById('panel-opsi-setujui');
+            const panelTolak = document.getElementById('panel-opsi-tolak');
+
+            if (aksi === 'SETUJUI') {
+                btnSetujui.className = "py-2.5 px-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+                btnTolak.className = "py-2.5 px-3 rounded-xl border border-slate-300 text-slate-600 hover:border-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+                panelSetujui.classList.remove('hidden');
+                panelTolak.classList.add('hidden');
+            } else {
+                btnTolak.className = "py-2.5 px-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-800 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+                btnSetujui.className = "py-2.5 px-3 rounded-xl border border-slate-300 text-slate-600 hover:border-emerald-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer";
+                panelTolak.classList.remove('hidden');
+                panelSetujui.classList.add('hidden');
+            }
+        }
+
+        async function kirimKeputusanAudit() {
+            if (!kodeTiketAuditAktif) return;
+            const btn = document.getElementById('btn-submit-audit');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan...';
+
+            const payload = { aksi: aksiAuditTerpilih };
+            if (aksiAuditTerpilih === 'SETUJUI') {
+                payload.severity = document.getElementById('audit-severity').value;
+                payload.target_sla = document.getElementById('audit-sla').value;
+            } else {
+                payload.alasan_penolakan = document.getElementById('audit-alasan-tolak').value;
+            }
+
+            try {
+                const urlKode = encodeURIComponent(kodeTiketAuditAktif);
+                const res = await fetch(`/api/pengawas/tiket/${urlKode}/audit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                btn.disabled = false;
+                btn.textContent = 'Konfirmasi Audit';
+
+                if (res.ok && data.status === 'success') {
+                    alert(data.pesan);
+                    window.location.reload();
+                } else {
+                    alert(data.pesan || 'Gagal memproses audit.');
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btn.textContent = 'Konfirmasi Audit';
+                alert('Gagal menghubungi server: ' + e.message);
+            }
+        }
+
+        // 4. Disposisi Tim Lapangan (Ubah Status ke SEDANG_DIKERJAKAN)
+        async function kirimTimPengerjaan(kode) {
+            if (!confirm(`Kirim tim penambalan jalan ke lokasi tiket ${kode}? Status tiket akan diperbarui menjadi 'SEDANG DIKERJAKAN'.`)) {
+                return;
+            }
+
+            try {
+                const urlKode = encodeURIComponent(kode);
+                const res = await fetch(`/api/pengawas/tiket/${urlKode}/status`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'SEDANG_DIKERJAKAN' })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert(data.pesan);
+                    window.location.reload();
+                } else {
+                    alert(data.pesan || 'Gagal mengubah status.');
+                }
+            } catch (e) {
+                alert('Gagal menghubungi server: ' + e.message);
+            }
+        }
+
+        // 5. Modal Selesai (Unggah Foto Bukti Penambalan Hotmix)
+        function bukaModalSelesai(kode, alamat) {
+            kodeTiketSelesaiAktif = kode;
+            document.getElementById('selesai-kode-tiket').textContent = kode;
+            document.getElementById('selesai-alamat').textContent = alamat;
+            document.getElementById('form-selesai-tiket').reset();
+            document.getElementById('modal-selesai').classList.remove('hidden');
+        }
+
+        function tutupModalSelesai() {
+            document.getElementById('modal-selesai').classList.add('hidden');
+            kodeTiketSelesaiAktif = null;
+        }
+
+        async function handleKirimSelesai(e) {
+            e.preventDefault();
+            if (!kodeTiketSelesaiAktif) return;
+
+            const fileInput = document.getElementById('selesai-foto');
+            const catatan = document.getElementById('selesai-catatan').value;
+            const btn = document.getElementById('btn-submit-selesai');
+
+            if (!fileInput.files[0]) {
+                alert('Harap pilih foto bukti hasil perbaikan fisik.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Mengunggah...';
+
+            const formData = new FormData();
+            formData.append('foto', fileInput.files[0]);
+            formData.append('catatan_perbaikan', catatan);
+
+            try {
+                const urlKode = encodeURIComponent(kodeTiketSelesaiAktif);
+                const res = await fetch(`/api/pengawas/tiket/${urlKode}/selesai`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Tandai Selesai & Terbitkan Bukti</span>';
+
+                if (res.ok && data.status === 'success') {
+                    alert(data.pesan);
+                    window.location.reload();
+                } else {
+                    alert(data.pesan || 'Gagal menyelesaikan tiket.');
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Tandai Selesai & Terbitkan Bukti</span>';
+                alert('Gagal menghubungi server: ' + e.message);
+            }
+        }
+
+        // 6. Modal Before vs After
+        function bukaModalBeforeAfter(kode, before, after, catatan) {
+            document.getElementById('ba-kode').textContent = kode;
+            document.getElementById('ba-img-before').src = before;
+            document.getElementById('ba-img-after').src = after;
+            document.getElementById('ba-catatan').textContent = catatan || 'Pekerjaan penambalan jalan telah tuntas.';
+            document.getElementById('modal-before-after').classList.remove('hidden');
+        }
+
+        function tutupModalBeforeAfter() {
+            document.getElementById('modal-before-after').classList.add('hidden');
+        }
+
+        // 7. Modal Foto Tunggal
+        function bukaModalFoto(src, kode) {
+            document.getElementById('modal-foto-img').src = src;
+            document.getElementById('modal-foto-judul').textContent = 'Bukti Visual ' + kode;
+            document.getElementById('modal-foto').classList.remove('hidden');
+        }
+
+        function tutupModalFoto() {
+            document.getElementById('modal-foto').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

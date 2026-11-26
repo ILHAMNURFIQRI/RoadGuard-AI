@@ -1,0 +1,27 @@
+{
+    "metrik_utama": {
+        "akurasi_persen": 88.03,
+        "roc_auc": 0.9504,
+        "total_sampel_uji": 142
+    },
+    "confusion_matrix": {
+        "tp_rusak": 57,
+        "fn_rusak": 14,
+        "fp_rusak": 3,
+        "tn_rusak": 68
+    },
+    "detail_kelas": {
+        "jalan_rusak": {
+            "precision": 95.0,
+            "recall": 80.28,
+            "f1_score": 87.02,
+            "support": 71
+        },
+        "jalan_tidak_rusak": {
+            "precision": 82.93,
+            "recall": 95.77,
+            "f1_score": 88.89,
+            "support": 71
+        }
+    }
+}
