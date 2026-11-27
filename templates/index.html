@@ -1,463 +1,942 @@
+{% from "components/icons.html" import traffic_cone, road_barrier, warning_sign, blinking_lamp, camera_flash, map_pin, pothole, road_crack, wrench, road_roller, checkmark, cross_mark, road_closed_sign %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RoadGuard - Sistem Klasifikasi Kerusakan Jalan Berbasis AI</title>
+    <title>RoadGuard - Kawal Jalan Rusak dengan AI & Transparansi Publik</title>
+    
+    <!-- Meta SEO & Theme -->
+    <meta name="description" content="Sistem klasifikasi kerusakan jalan berbasis AI dan platform pelaporan kolaboratif warga serta Dinas PUPR.">
+    <meta name="theme-color" content="#F9F7F2">
+
     <!-- TailwindCSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
+
+    <!-- Google Fonts: Caveat Brush (Display) & Nunito (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand+SC&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Design Tokens & Sketch CSS -->
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_3">
+
+    <!-- Tailwind Config Sync dengan Tokens -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "var(--color-primary)",
+                        secondary: "var(--color-secondary)",
+                        ink: "var(--color-ink)",
+                        shadow: "var(--color-shadow)",
+                        paper: "var(--color-paper)",
+                    },
+                    fontFamily: {
+                        display: "var(--font-display)",
+                        body: "var(--font-body)",
+                    },
+                    boxShadow: {
+                        sketch: "var(--shadow-sketch)",
+                    },
+                    borderRadius: {
+                        sketch: "var(--radius)",
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gradient-bg {
-            background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, rgba(243, 244, 246, 0.5) 90%);
+        /* Smooth Scroll & GSAP Helpers */
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+        .lenis.lenis-smooth [data-lenis-prevent] {
+            overscroll-behavior: contain;
+        }
+        .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+        .lenis.lenis-scrolling iframe {
+            pointer-events: none;
+        }
+
+        /* Running road markings on road visual */
+        @keyframes roadMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 40px 0; }
+        }
+        .animated-road-stripe {
+            background: repeating-linear-gradient(90deg, #F9F7F2, #F9F7F2 20px, transparent 20px, transparent 40px);
+            animation: roadMove 1s linear infinite;
+        }
+
+        /* Jumping Cone Animation for Scroll Indicator */
+        @keyframes coneJump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .cone-jump {
+            animation: coneJump 1.6s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animated-road-stripe, .cone-jump, .lamp-blink {
+                animation: none !important;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col gradient-bg">
+<body id="landing-body" class="bg-paper text-ink min-h-screen relative overflow-x-hidden selection:bg-secondary selection:text-ink">
 
-    <!-- NAVBAR -->
-    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
-                    <i class="fa-solid fa-road text-xl"></i>
-                </div>
-                <div>
-                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Road<span class="text-blue-600">Guard</span></span>
-                    <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">MobileNetV2 AI</span>
+    <!-- ===================================================================== -->
+    <!-- 0. SPLASH INTRO PRELOADER (Hanya sekali per sesi, <= 2.6 Detik)         -->
+    <!-- ===================================================================== -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-paper border-[8px] border-ink" aria-label="Memuat aplikasi RoadGuard">
+        <!-- Tombol Lewati Splash yang Aksesibel -->
+        <button id="btn-skip-splash" type="button" class="absolute top-6 right-6 px-4 py-1.5 btn-sketch btn-sketch-sm text-xs font-bold text-ink cursor-pointer focus:outline-none focus:ring-4 focus:ring-primary z-50">
+            Lewati Intro <i class="fa-solid fa-forward-step ml-1 text-xs"></i>
+        </button>
+
+        <div class="relative flex flex-col items-center text-center px-4 max-w-md w-full">
+            <!-- Sketsa Logo Bergaris -->
+            <div class="relative w-24 h-24 mb-6">
+                <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="var(--color-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect id="splash-logo-path" x="10" y="10" width="80" height="80" rx="16" fill="var(--color-paper)"/>
+                </svg>
+                <div id="splash-cone" class="absolute inset-0 flex items-center justify-center">
+                    {{ traffic_cone("w-14 h-14") }}
                 </div>
             </div>
-            <nav class="flex items-center gap-4 sm:gap-6 text-sm font-medium text-slate-600">
-                <a href="/lapor" class="text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1.5">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>Lapor Jalan</span>
-                </a>
-                <a href="/riwayat-laporan" class="hover:text-blue-600 transition hidden sm:inline">Riwayat Tiket</a>
-                <a href="#deteksi" class="hover:text-blue-600 transition hidden md:inline">Deteksi Citra</a>
-                <a href="#tim" class="hover:text-blue-600 transition hidden md:inline">Profil Tim</a>
 
+            <!-- Kata Road (Huruf Stagger) + Guard (Amber) -->
+            <div class="flex items-center text-5xl sm:text-6xl font-display font-bold tracking-wide">
+                <span class="splash-letter-road inline-block">R</span>
+                <span class="splash-letter-road inline-block">o</span>
+                <span class="splash-letter-road inline-block">a</span>
+                <span class="splash-letter-road inline-block">d</span>
+                <span id="splash-word-guard" class="text-primary ml-1 inline-block">Guard</span>
+            </div>
+
+            <!-- Tagline Fade Up -->
+            <p id="splash-tagline" class="mt-3 text-sm sm:text-base font-bold text-shadow">
+                Kawal jalanmu, laporkan kerusakannya.
+            </p>
+
+            <!-- Kilatan Kamera 1x Lembut -->
+            <div id="splash-camera-flash" class="fixed inset-0 bg-paper pointer-events-none opacity-0 z-40"></div>
+        </div>
+
+        <!-- Tirai Marka Jalan Menyapu Layar ke Kanan -->
+        <div id="splash-curtain" class="fixed inset-0 bg-ink z-30 -translate-x-full pointer-events-none flex items-center justify-center">
+            <div class="w-full h-4 animated-road-stripe"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. NAVBAR LANDING (Sticky, Hide on Scroll Down, Show on Scroll Up)     -->
+    <!-- ===================================================================== -->
+    <header id="landing-nav" class="fixed top-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-b-[3px] border-ink transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Logo Hand-Drawn RoadGuard -->
+            <a href="/" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-primary rounded-sketch p-1">
+                <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[3px_3px_0_var(--color-ink)] group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0_var(--color-ink)] transition" data-cone-easteregg>
+                    {{ traffic_cone("w-8 h-8") }}
+                </div>
+                <div>
+                    <span class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
+                    <span class="hidden md:inline-block ml-2 px-2 py-0.5 text-xs font-black bg-secondary text-ink border-[2px] border-ink rounded-full">AI MobileNetV2</span>
+                </div>
+            </a>
+
+            <!-- Anchor Links (Desktop) -->
+            <nav class="hidden lg:flex items-center gap-8 text-sm font-bold text-ink">
+                <a href="#masalah" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Masalah</a>
+                <a href="#cara-kerja" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Cara Kerja</a>
+                <a href="#fitur" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Fitur</a>
+                <a href="#peran" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Untuk Siapa</a>
+                <a href="#coba-ai" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Coba AI</a>
+            </nav>
+
+            <!-- Role-Aware Actions -->
+            <div class="flex items-center gap-3">
                 {% if user_session and user_session.get('role') == 'pengawas' %}
-                    <a href="/pengawas/dashboard" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs flex items-center gap-1.5 border border-indigo-200 transition">
-                        <i class="fa-solid fa-chart-line"></i>
-                        <span>Dashboard PUPR</span>
+                    <a href="/pengawas/dashboard" class="btn-sketch btn-sketch-sm bg-ink text-paper hover:bg-shadow">
+                        <i class="fa-solid fa-chart-line text-secondary text-xs"></i>
+                        <span class="text-paper">Ke Dashboard PUPR</span>
                     </a>
-                    <a href="/logout" class="text-xs text-rose-600 hover:text-rose-800 transition font-semibold" title="Keluar">
+                    <a href="/logout" class="p-2 text-ink hover:text-primary transition font-bold" title="Keluar">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                     </a>
                 {% elif user_session and user_session.get('role') == 'warga' %}
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs border border-blue-200 flex items-center gap-1">
-                            <i class="fa-solid fa-user text-[11px]"></i>
-                            <span>{{ user_session.get('user_nama') }}</span>
-                        </span>
-                        <a href="/logout" class="text-xs text-rose-600 hover:text-rose-800 transition font-semibold ml-1" title="Keluar">
-                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        </a>
-                    </div>
+                    <a href="/lapor" class="btn-sketch btn-sketch-sm bg-primary text-ink">
+                        <i class="fa-solid fa-camera text-ink text-xs"></i>
+                        <span class="text-ink">Buat Laporan</span>
+                    </a>
+                    <a href="/riwayat-laporan" class="btn-sketch-outline btn-sketch-sm hidden sm:inline-flex">
+                        <span>Riwayat Tiket</span>
+                    </a>
+                    <a href="/logout" class="p-2 text-ink hover:text-primary transition font-bold ml-1" title="Keluar">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </a>
                 {% else %}
-                    <a href="/login" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-right-to-bracket"></i>
-                        <span>Masuk / Lapor</span>
+                    <a href="/login?tab=warga" class="btn-sketch-outline btn-sketch-sm">
+                        <i class="fa-solid fa-right-to-bracket text-primary text-xs"></i>
+                        <span>Masuk</span>
+                    </a>
+                    <a href="/login?tab=daftar" class="btn-sketch btn-sketch-sm bg-primary text-ink hidden sm:inline-flex">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span class="text-ink">Daftar Warga</span>
                     </a>
                 {% endif %}
-            </nav>
+
+                <!-- Hamburger Button (Mobile) -->
+                <button id="mobile-menu-btn" type="button" class="lg:hidden w-10 h-10 rounded-sketch border-[3px] border-ink bg-paper flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] hover:bg-secondary/30 focus:outline-none" aria-label="Buka navigasi mobile">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        
-        <!-- HERO TITLE -->
-        <div class="text-center max-w-3xl mx-auto mb-10">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
-                Sistem Deteksi Otomatis <br class="hidden sm:inline">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Kerusakan Permukaan Jalan</span>
-            </h1>
-            <p class="text-slate-600 text-base sm:text-lg mb-6">
-                Klasifikasi citra aspal jalan (<span class="font-semibold text-emerald-600">Jalan Mulus</span> vs <span class="font-semibold text-rose-600">Jalan Rusak</span>) menggunakan *Deep Learning Transfer Learning* yang dioptimasi untuk komputasi cepat dan andal.
-            </p>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <a href="/lapor" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-camera"></i>
-                    <span>Laporkan Kerusakan Jalan (Peta GPS)</span>
+    <!-- MOBILE MENU DRAWER -->
+    <div id="mobile-menu" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm" aria-hidden="true">
+        <div class="mobile-menu-panel bg-paper border-b-[4px] border-ink p-6 max-w-lg mx-auto mt-4 rounded-sketch shadow-sketch">
+            <div class="flex items-center justify-between pb-4 border-b-[2px] border-ink">
+                <div class="flex items-center gap-2">
+                    {{ traffic_cone("w-7 h-7") }}
+                    <span class="font-display text-2xl font-bold">Menu Navigasi</span>
+                </div>
+                <button id="mobile-menu-close" type="button" class="w-9 h-9 rounded-sketch border-[2px] border-ink flex items-center justify-center text-ink hover:bg-secondary/40" aria-label="Tutup menu">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <nav class="flex flex-col gap-3 py-6 font-bold text-lg">
+                <a href="#masalah" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Masalah Jalan</a>
+                <a href="#cara-kerja" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Cara Kerja 4 Langkah</a>
+                <a href="#fitur" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Fitur Utama</a>
+                <a href="#peran" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Untuk Siapa</a>
+                <a href="#coba-ai" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Coba Deteksi AI Langsung</a>
+            </nav>
+            <div class="pt-4 border-t-[2px] border-ink flex flex-col gap-3">
+                <a href="/login?tab=warga" class="btn-sketch text-center w-full bg-primary text-ink">
+                    <i class="fa-solid fa-user mr-1.5"></i> Masuk sebagai Warga
                 </a>
-                <a href="#deteksi" class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-sm shadow-sm transition flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-bolt text-amber-500"></i>
-                    <span>Uji Coba Cepat AI</span>
+                <a href="/login?tab=pengawas" class="btn-sketch-outline text-center w-full">
+                    <i class="fa-solid fa-hard-hat mr-1.5 text-primary"></i> Masuk sebagai Pengawas PUPR
                 </a>
             </div>
         </div>
+    </div>
 
-        <!-- DETEKSI SECTION -->
-        <section id="deteksi" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-            
-            <!-- INPUT CARD (LEFT / TOP) -->
-            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+    <!-- ===================================================================== -->
+    <!-- 3. MOTIF PERJALANAN JALAN (Desktop Left Edge Track >= 1024px)          -->
+    <!-- ===================================================================== -->
+    <div class="hidden lg:block fixed left-6 top-28 bottom-28 w-6 z-20 pointer-events-none" aria-hidden="true">
+        <!-- Lintasan Aspal Vertikal -->
+        <div id="scroll-track-line" class="relative w-full h-full bg-ink/15 rounded-full border-[2px] border-ink flex flex-col items-center justify-between py-4">
+            <!-- Marka Jalan Putus-Putus di Tengah -->
+            <div class="w-1 h-full border-r-[2px] border-dashed border-paper/80"></div>
+
+            <!-- Kerucut Kecil Mengikuti Progres Scroll (Scrub: 1) -->
+            <div id="scroll-track-cone" class="absolute left-1/2 -translate-x-1/2 top-[5%] pointer-events-auto cursor-pointer" title="Perjalanan RoadGuard">
+                {{ traffic_cone("w-7 h-7") }}
+            </div>
+        </div>
+    </div>
+
+    <!-- WRAPPER UTAMA KONTEN -->
+    <div id="landing-main-wrapper" class="pt-24 lg:pl-16">
+
+        <!-- ================================================================= -->
+        <!-- 2. HERO SECTION                                                   -->
+        <!-- ================================================================= -->
+        <section id="hero" class="relative min-h-[85vh] flex items-center justify-center px-4 sm:px-6 lg:px-12 py-12 lg:py-20 overflow-hidden">
+            <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 
-                <!-- TAB SELECTOR MODE -->
-                <div class="flex items-center gap-2 border-b border-slate-200 pb-3 mb-6">
-                    <button type="button" id="tab-mode-unggah" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 transition flex items-center gap-2 cursor-pointer shadow-sm">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <span>Unggah Citra</span>
-                    </button>
-                    <button type="button" id="tab-mode-kamera" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Kamera Langsung</span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    </button>
-                </div>
-
-                <!-- KONTEN TAB 1: UNGGAH CITRA -->
-                <div id="konten-tab-unggah">
-                    <div class="mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-file-image text-blue-600"></i>
-                            Pilih Citra Permukaan Jalan
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Pilih file gambar dari galeri perangkat Anda atau gunakan sampel resmi di bawah.
-                        </p>
+                <!-- Sisi Kiri: Headline & CTA -->
+                <div class="lg:col-span-7 flex flex-col items-start z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-secondary/40 text-xs font-black mb-4 shadow-[2px_2px_0_var(--color-ink)]">
+                        {{ blinking_lamp("w-4 h-4") }}
+                        <span>Platform Pelaporan & AI Presisi Jalan Raya</span>
                     </div>
 
-                    <!-- DRAG & DROP AREA -->
-                    <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 sm:p-8 text-center cursor-pointer transition bg-slate-50/50 hover:bg-blue-50/30 flex flex-col items-center justify-center relative min-h-[230px]">
-                        
-                        <input type="file" id="file-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-
-                        <!-- Placeholder View -->
-                        <div id="placeholder-view" class="flex flex-col items-center">
-                            <div class="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-3">
-                                <i class="fa-solid fa-image text-2xl"></i>
-                            </div>
-                            <p class="font-medium text-slate-700 text-sm sm:text-base mb-1">
-                                Tarik & Lepas gambar di sini, atau <span class="text-blue-600 font-semibold underline">Pilih Berkas</span>
-                            </p>
-                            <p class="text-xs text-slate-400">Mendukung format JPG, JPEG, PNG (Maksimal 16 MB)</p>
-                        </div>
-
-                        <!-- Preview View (Hidden by default) -->
-                        <div id="preview-container" class="hidden w-full flex flex-col items-center">
-                            <div class="relative max-h-64 max-w-full rounded-lg overflow-hidden border border-slate-200 shadow-inner">
-                                <img id="image-preview" src="#" alt="Preview" class="max-h-64 object-contain">
-                                <button type="button" id="btn-hapus-gambar" class="absolute top-2 right-2 bg-slate-900/70 hover:bg-rose-600 text-white w-8 h-8 rounded-full flex items-center justify-center transition z-20 text-xs shadow" title="Hapus Gambar">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
-                            <p id="nama-file" class="text-xs text-slate-500 mt-2 truncate max-w-xs font-mono"></p>
-                        </div>
-                    </div>
-
-                    <!-- OPTIONS -->
-                    <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                        <label class="flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium select-none">
-                            <input type="checkbox" id="check-fokus-aspal" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300">
-                            <span>Fokus Aspal Otomatis <span class="text-xs text-slate-400 font-normal">(Centang hanya jika area atas didominasi langit luas)</span></span>
-                        </label>
-                    </div>
-
-                    <!-- SUBMIT BUTTON -->
-                    <button type="button" id="btn-analisis" class="w-full mt-5 py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed text-base cursor-pointer">
-                        <span id="btn-text">Analisis Kondisi Jalan</span>
-                        <i id="btn-icon" class="fa-solid fa-arrow-right"></i>
-                        <i id="btn-spinner" class="fa-solid fa-circle-notch fa-spin hidden text-lg"></i>
-                    </button>
-
-                    <!-- QUICK TEST SAMPLE BUTTONS -->
-                    <div class="mt-6 pt-5 border-t border-slate-100">
-                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
-                            Atau Uji Cepat dengan Sampel Resmi:
-                        </p>
-                        <div class="flex flex-wrap gap-2.5">
-                            <button type="button" onclick="muatSampel('/static/contoh/sampel_rusak.jpg', 'sampel_rusak.jpg')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                Sampel Jalan Rusak
-                            </button>
-                            <button type="button" onclick="muatSampel('/static/contoh/sampel_mulus.jpg', 'sampel_mulus.jpg')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-circle-check"></i>
-                                Sampel Jalan Mulus
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KONTEN TAB 2: KAMERA LANGSUNG -->
-                <div id="konten-tab-kamera" class="hidden">
-                    <div class="mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-video text-blue-600"></i>
-                            Pindai Permukaan Jalan dengan Kamera
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Arahkan kamera ke permukaan aspal jalan. Posisikan aspal di dalam kotak target hijau untuk hasil terbaik.
-                        </p>
-                    </div>
-
-                    <!-- VIEWPORT KAMERA DENGAN BOUNDING BOX TARGET -->
-                    <div class="relative w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center min-h-[280px]">
-                        
-                        <!-- Video Feed -->
-                        <video id="video-kamera" autoplay playsinline muted class="w-full h-72 sm:h-80 object-cover"></video>
-                        <canvas id="canvas-kamera" class="hidden"></canvas>
-
-                        <!-- Layar Non-Aktif (Sebelum Kamera Dibuka) -->
-                        <div id="kamera-placeholder" class="absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-6 text-center z-10">
-                            <div class="w-16 h-16 rounded-2xl bg-slate-800 text-blue-400 flex items-center justify-center text-2xl mb-3 shadow">
-                                <i class="fa-solid fa-camera"></i>
-                            </div>
-                            <h3 class="text-white font-bold text-base mb-1">Kamera Belum Aktif</h3>
-                            <p class="text-xs text-slate-400 max-w-xs mb-5">
-                                Klik tombol di bawah untuk mengizinkan dan membuka feed webcam atau kamera ponsel Anda.
-                            </p>
-                            <button type="button" id="btn-buka-kamera" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-power-off"></i>
-                                Buka Kamera
-                            </button>
-                        </div>
-
-                        <!-- OVERLAY KOTAK TARGET ASPAL JALAN (Aktif Saat Kamera Menyala) -->
-                        <div id="overlay-target-kamera" class="hidden absolute pointer-events-none border-2 border-emerald-400 rounded-xl transition-all duration-300 shadow-[0_0_15px_rgba(52,211,153,0.3)] flex flex-col justify-between p-2"
-                             style="top: 25%; left: 20%; width: 60%; height: 50%;">
-                            <div class="flex items-center justify-between">
-                                <span id="label-target-box" class="text-[10px] sm:text-xs font-mono font-bold bg-emerald-500/90 text-white px-2 py-0.5 rounded-md flex items-center gap-1">
-                                    <i class="fa-solid fa-crosshairs"></i> TARGET ASPAL JALAN
-                                </span>
-                                <span id="ping-target-box" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            </div>
-                            <div class="text-center">
-                                <span id="sub-target-box" class="text-[10px] text-white/90 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
-                                    Penuhi kotak ini dengan tekstur aspal
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- LIVE BADGE INDIKATOR DI ATAS VIDEO -->
-                        <div id="badge-live-stream" class="hidden absolute top-3 left-3 bg-red-600/90 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow backdrop-blur-sm">
-                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                            LIVE STREAM
-                        </div>
-
-                    </div>
-
-                    <!-- KONTROL KAMERA -->
-                    <div id="panel-kontrol-kamera" class="hidden mt-4 flex flex-col gap-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- Tombol Jepret & Analisis -->
-                            <button type="button" id="btn-jepret-analisis" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition cursor-pointer text-sm">
-                                <i class="fa-solid fa-camera-retro"></i>
-                                <span>Ambil Foto & Analisis</span>
-                            </button>
-
-                            <!-- Tombol Tutup Kamera -->
-                            <div class="flex gap-2">
-                                <button type="button" id="btn-ganti-kamera" class="flex-1 py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold border border-slate-300 transition flex items-center justify-center gap-1.5 cursor-pointer text-xs sm:text-sm" title="Ganti Kamera Depan/Belakang">
-                                    <i class="fa-solid fa-rotate"></i>
-                                    <span>Ganti Kamera</span>
-                                </button>
-                                <button type="button" id="btn-tutup-kamera" class="py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition flex items-center justify-center gap-1.5 cursor-pointer text-xs sm:text-sm" title="Matikan Kamera">
-                                    <i class="fa-solid fa-stop"></i>
-                                    <span>Tutup</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Pindai Otomatis (Live Scanning Interval) -->
-                        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <label class="flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-700 font-medium select-none">
-                                <input type="checkbox" id="check-live-scan" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300">
-                                <span>Mode Pindai Otomatis <span class="text-xs text-slate-400 font-normal">(Analisis berkala setiap 1.5 detik)</span></span>
-                            </label>
-                            <span id="indicator-auto-scan" class="hidden text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                                <i class="fa-solid fa-spinner fa-spin"></i> AKTIF
+                    <!-- Headline Dua Baris Muncul Bertahap -->
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-display font-black leading-[1.08] text-ink tracking-tight">
+                        <span class="hero-line-1 block">Jalan rusak? Laporkan.</span>
+                        <span class="hero-line-2 block mt-1">
+                            Kami kawal sampai 
+                            <span class="relative inline-block text-ink">
+                                tuntas.
+                                <!-- Garis Bawah Sketsa Tergambar -->
+                                <svg class="absolute -bottom-2 sm:-bottom-3 left-0 w-full h-4 sm:h-5" viewBox="0 0 160 20" fill="none" stroke="var(--color-primary)" stroke-width="5" stroke-linecap="round">
+                                    <path id="hero-underline-path" d="M4 14 C40 4, 120 4, 156 12"/>
+                                </svg>
                             </span>
+                        </span>
+                    </h1>
+
+                    <!-- Subjudul Kualitatif -->
+                    <p id="hero-subtitle" class="mt-6 text-base sm:text-lg lg:text-xl font-bold text-shadow max-w-xl leading-relaxed">
+                        RoadGuard memeriksa foto jalan dengan AI, menandai lokasinya di peta presisi, dan membantu petugas Dinas PUPR memperbaikinya hingga tuntas, semua bisa dipantau bersama oleh publik.
+                    </p>
+
+                    <!-- Tombol Aksi -->
+                    <div class="mt-8 flex flex-wrap items-center gap-4 w-full sm:w-auto">
+                        <a href="/lapor" class="hero-cta-btn btn-sketch btn-sketch-lg bg-primary text-ink w-full sm:w-auto text-center">
+                            <i class="fa-solid fa-camera mr-2 text-ink"></i>
+                            <span>Laporkan Jalan Rusak</span>
+                        </a>
+                        <a href="#coba-ai" class="hero-cta-btn btn-sketch-outline btn-sketch-lg w-full sm:w-auto text-center">
+                            <i class="fa-solid fa-microchip mr-2 text-primary"></i>
+                            <span>Coba Deteksi AI</span>
+                        </a>
+                    </div>
+
+                    <!-- Indikator Gulir ke Bawah -->
+                    <div class="mt-12 hidden sm:flex items-center gap-3 text-xs font-bold text-shadow">
+                        <div class="cone-jump">
+                            {{ traffic_cone("w-6 h-6") }}
+                        </div>
+                        <span>Gulir ke bawah untuk pelajari masalah & cara kerja</span>
+                    </div>
+                </div>
+
+                <!-- Sisi Kanan: Komposisi Ilustrasi Sketsa Interaktif -->
+                <div id="hero-illustration-wrapper" class="lg:col-span-5 relative flex items-center justify-center min-h-[380px] sm:min-h-[440px]">
+                    <!-- Landasan Aspal Hitam Sketsa -->
+                    <div class="absolute bottom-6 w-full h-32 bg-ink rounded-sketch border-[3px] border-ink shadow-sketch overflow-hidden flex items-center justify-center">
+                        <!-- Marka Jalan Berjalan -->
+                        <div class="w-full h-3 animated-road-stripe opacity-90"></div>
+                        <div class="absolute top-2 left-4 text-[10px] font-mono text-paper/60 uppercase tracking-widest">
+                            LAJUR PEMANTAUAN DINAS PUPR
                         </div>
                     </div>
 
+                    <!-- Elemen-Elemen Bertumpuk Parallax -->
+                    <!-- Barikade Pembatas -->
+                    <div id="hero-barrier" class="absolute bottom-24 right-4 sm:right-8 z-10">
+                        {{ road_barrier("w-28 h-28 sm:w-36 sm:h-36") }}
+                    </div>
+
+                    <!-- Rambu Peringatan Goyang -->
+                    <div id="hero-sign" class="absolute top-10 right-8 sm:right-16 z-20">
+                        {{ warning_sign("w-20 h-20 sm:w-24 sm:h-24") }}
+                    </div>
+
+                    <!-- Kerucut Pantul Utama -->
+                    <div id="hero-cone" class="absolute bottom-20 left-6 sm:left-12 z-30" data-cone-easteregg>
+                        {{ traffic_cone("w-24 h-24 sm:w-32 sm:h-32") }}
+                    </div>
+
+                    <!-- Kamera Cerdas AI dengan Kilatan -->
+                    <div id="hero-camera" class="absolute top-16 left-8 sm:left-16 z-20">
+                        {{ camera_flash("w-20 h-20 sm:w-24 sm:h-24") }}
+                    </div>
+
+                    <!-- Kartu Status Mini Live -->
+                    <div class="absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-paper border-[3px] border-ink rounded-sketch p-2.5 shadow-sketch text-xs font-black flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 border border-ink animate-ping"></span>
+                        <span>Sistem Aktif 24/7</span>
+                    </div>
                 </div>
 
             </div>
+        </section>
 
-            <!-- RESULT PANEL (RIGHT / BOTTOM) -->
-            <div class="lg:col-span-5 flex flex-col gap-6">
+        <!-- ================================================================= -->
+        <!-- 4. SECTION MASALAH (#masalah)                                     -->
+        <!-- ================================================================= -->
+        <section id="masalah" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
+            <div class="max-w-6xl mx-auto">
                 
-                <!-- RESULT CARD -->
-                <div id="panel-hasil" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 min-h-[350px] flex flex-col justify-center">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-secondary/30 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                        {{ pothole("w-5 h-5") }}
+                        <span>Kenyataan di Lapangan</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                        Satu lubang kecil, bahayanya besar.
+                    </h2>
+                    <p class="mt-4 text-sm sm:text-base font-bold text-shadow leading-relaxed">
+                        Kerusakan jalan aspal yang dibiarkan tanpa penanganan cepat dapat memicu kecelakaan fatal bagi pengendara motor, merusak kendaraan, dan melumpuhkan mobilitas ekonomi warga. Sistem pengaduan manual seringkali macet karena birokrasi lambat dan bukti yang tidak terverifikasi.
+                    </p>
+                </div>
+
+                <!-- Visual Retakan Aspal Tergambar Mengikuti Scroll -->
+                <div class="w-full my-8 relative flex items-center justify-center">
+                    <svg viewBox="0 0 600 50" class="w-full max-w-3xl h-10 overflow-visible" fill="none" stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round">
+                        <path id="masalah-crack-path" d="M10 25 L80 12 L140 38 L210 18 L290 32 L360 14 L440 36 L520 20 L590 28" stroke-dasharray="500" stroke-dashoffset="500"/>
+                    </svg>
+                </div>
+
+                <!-- 3 Poin Masalah (Stagger Cards) -->
+                <div id="masalah-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mt-10">
                     
-                    <!-- INITIAL IDLE STATE -->
-                    <div id="state-idle" class="text-center py-8">
-                        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <i class="fa-solid fa-chart-pie text-2xl"></i>
+                    <!-- Poin 1 -->
+                    <div class="masalah-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-sketch bg-secondary/30 border-[3px] border-ink flex items-center justify-center mb-4 shadow-[3px_3px_0_var(--color-ink)]">
+                                {{ cross_mark("w-7 h-7") }}
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Sulit Dilaporkan</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Warga sering bingung harus melapor ke kantor mana, saluran pesan instan sering terabaikan, dan format laporan konvensional tidak seragam.
+                            </p>
                         </div>
-                        <h3 class="font-bold text-slate-700 text-base mb-1">Menunggu Citra Masukan</h3>
-                        <p class="text-xs text-slate-400 max-w-xs mx-auto">
-                            Unggah foto jalan di sebelah kiri dan klik "Analisis Kondisi Jalan" untuk melihat diagnosis AI.
-                        </p>
+                        <div class="mt-6 pt-4 border-t-[2px] border-ink/20 flex items-center justify-between text-xs font-bold text-shadow">
+                            <span>Solusi RoadGuard:</span>
+                            <span class="text-ink font-black">Foto 1-Klik</span>
+                        </div>
                     </div>
 
-                    <!-- PREDICTION RESULT CONTENT (Hidden initially) -->
-                    <div id="state-result" class="hidden flex flex-col">
+                    <!-- Poin 2 -->
+                    <div class="masalah-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-sketch bg-primary/30 border-[3px] border-ink flex items-center justify-center mb-4 shadow-[3px_3px_0_var(--color-ink)]">
+                                {{ camera_flash("w-7 h-7") }}
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Sulit Diverifikasi</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Petugas Dinas kerepotan memilah ratusan laporan palsu, foto buram, atau aduan yang tidak memiliki koordinat lokasi jalan yang jelas.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t-[2px] border-ink/20 flex items-center justify-between text-xs font-bold text-shadow">
+                            <span>Solusi RoadGuard:</span>
+                            <span class="text-ink font-black">AI & GPS Otomatis</span>
+                        </div>
+                    </div>
+
+                    <!-- Poin 3 -->
+                    <div class="masalah-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-14 h-14 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mb-4 shadow-[3px_3px_0_var(--color-ink)]">
+                                {{ road_barrier("w-8 h-8") }}
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Sulit Dipantau</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Setelah warga melapor, status tiket hilang seperti ditelan bumi tanpa kepastian apakah sedang dikerjakan atau sudah selesai ditambal.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t-[2px] border-ink/20 flex items-center justify-between text-xs font-bold text-shadow">
+                            <span>Solusi RoadGuard:</span>
+                            <span class="text-ink font-black">Transparansi Publik</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 5. SECTION CARA KERJA (#cara-kerja) - PINNED STORYTELLING DESKTOP -->
+        <!-- ================================================================= -->
+        <section id="cara-kerja" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
+            <div class="max-w-6xl mx-auto">
+
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-secondary/40 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                        {{ wrench("w-5 h-5") }}
+                        <span>Alur Kerja Praktis</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                        Empat langkah menuju jalan mulus.
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
+                        Proses pelaporan kolaboratif dirancang sederhana untuk warga dan terstruktur rapi bagi pengawas lapangan.
+                    </p>
+                </div>
+
+                <!-- DESKTOP PINNED STORYTELLING (>= 1024px) -->
+                <div id="cara-kerja-pinned-wrapper" class="hidden lg:block relative min-h-[520px] card-sketch p-8 overflow-hidden">
+                    
+                    <!-- Progress Bar Marka Jalan di Atas -->
+                    <div class="w-full h-3 bg-ink/20 rounded-full border-[2px] border-ink overflow-hidden mb-8">
+                        <div id="cara-kerja-progress" class="h-full bg-primary border-r-[2px] border-ink transition-all duration-300 w-1/4"></div>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-8 items-center min-h-[400px]">
                         
-                        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Diagnosis AI</span>
-                            <div class="flex items-center gap-2">
-                                <span id="badge-engine" class="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                                    <i class="fa-solid fa-bolt text-blue-500"></i> <span id="engine-teks">ONNX Runtime</span>
-                                </span>
-                                <span id="badge-durasi" class="text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                                    <i class="fa-regular fa-clock mr-1"></i> <span id="durasi-teks">--</span> ms
-                                </span>
+                        <!-- Kolom Teks Langkah Berganti -->
+                        <div class="col-span-6 relative">
+                            
+                            <!-- Step 1 -->
+                            <div id="text-step-1" class="step-text-card">
+                                <span class="badge-sketch bg-secondary text-ink text-sm font-black mb-3 inline-block">Langkah 01 / 04</span>
+                                <h3 class="text-3xl font-display font-black text-ink mb-3">Foto Kerusakan Jalan</h3>
+                                <p class="text-base text-shadow font-bold leading-relaxed">
+                                    Cukup ambil foto lubang atau retakan menggunakan kamera HP saat melintas dengan aman. AI siap mengenali tekstur dan kedalaman aspal secara otomatis.
+                                </p>
                             </div>
+
+                            <!-- Step 2 -->
+                            <div id="text-step-2" class="step-text-card hidden">
+                                <span class="badge-sketch bg-primary text-ink text-sm font-black mb-3 inline-block">Langkah 02 / 04</span>
+                                <h3 class="text-3xl font-display font-black text-ink mb-3">AI Memeriksa Seketika</h3>
+                                <p class="text-base text-shadow font-bold leading-relaxed">
+                                    Model deep learning MobileNetV2 mengklasifikasikan foto dalam hitungan milidetik: mendeteksi lubang, retakan, atau jalan baik tanpa menunggu antrean manual.
+                                </p>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div id="text-step-3" class="step-text-card hidden">
+                                <span class="badge-sketch bg-secondary text-ink text-sm font-black mb-3 inline-block">Langkah 03 / 04</span>
+                                <h3 class="text-3xl font-display font-black text-ink mb-3">Tandai Lokasi di Peta</h3>
+                                <p class="text-base text-shadow font-bold leading-relaxed">
+                                    Sistem membaca koordinat GPS perangkat Anda atau Anda dapat menggeser pin lokasi peta Leaflet agar tim teknis Dinas PUPR tidak salah alamat.
+                                </p>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div id="text-step-4" class="step-text-card hidden">
+                                <span class="badge-sketch bg-emerald-400 text-ink text-sm font-black mb-3 inline-block">Langkah 04 / 04</span>
+                                <h3 class="text-3xl font-display font-black text-ink mb-3">Pantau Sampai Tuntas</h3>
+                                <p class="text-base text-shadow font-bold leading-relaxed">
+                                    Pantau tiket secara transparan. Saat perbaikan selesai, petugas mengunggah foto bukti penambalan jalan dan tiket resmi ditutup.
+                                </p>
+                            </div>
+
                         </div>
 
-                        <!-- BADGE PREDIKSI -->
-                        <div id="badge-status-container" class="rounded-2xl p-5 mb-5 flex items-center gap-4 transition">
-                            <div id="icon-status" class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm"></div>
+                        <!-- Kolom Ilustrasi Berganti -->
+                        <div class="col-span-6 relative flex items-center justify-center p-6 bg-paper border-[3px] border-ink rounded-sketch shadow-inner min-h-[340px]">
+                            
+                            <!-- Illustrasi Step 1 -->
+                            <div id="ill-step-1" class="text-center">
+                                {{ camera_flash("w-32 h-32 mx-auto") }}
+                                <p class="mt-4 font-display text-xl font-bold text-ink">Bidik Foto dari Ponsel</p>
+                            </div>
+
+                            <!-- Illustrasi Step 2 -->
+                            <div id="ill-step-2" class="text-center hidden">
+                                {{ traffic_cone("w-28 h-28 mx-auto") }}
+                                <div class="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-secondary text-ink font-black rounded-sketch border-[2px] border-ink text-xs">
+                                    <i class="fa-solid fa-bolt"></i> MobileNetV2 ONNX Inference
+                                </div>
+                            </div>
+
+                            <!-- Illustrasi Step 3 -->
+                            <div id="ill-step-3" class="text-center hidden">
+                                {{ map_pin("w-24 h-24 mx-auto") }}
+                                <p class="mt-3 font-display text-xl font-bold text-ink">Koordinat Geotagging GPS</p>
+                            </div>
+
+                            <!-- Illustrasi Step 4 -->
+                            <div id="ill-step-4" class="text-center hidden">
+                                {{ road_roller("w-36 h-28 mx-auto") }}
+                                <p class="mt-3 font-display text-xl font-bold text-ink">Perbaikan Tuntas & Foto Bukti</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- MOBILE FALLBACK CARDS (< 1024px) -->
+                <div id="cara-kerja-mobile-container" class="lg:hidden flex flex-col gap-6">
+                    
+                    <div class="cara-kerja-mobile-card card-sketch p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-full bg-secondary border-[2px] border-ink flex items-center justify-center font-black text-sm">1</span>
+                            <h3 class="text-xl font-display font-bold text-ink">Foto Kerusakan Jalan</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-shadow font-bold">Ambil foto jalan berlubang atau retak langsung dari kamera ponsel Anda saat melintas aman.</p>
+                        <div class="mt-4 flex justify-center">{{ camera_flash("w-16 h-16") }}</div>
+                    </div>
+
+                    <div class="cara-kerja-mobile-card card-sketch p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-full bg-primary border-[2px] border-ink flex items-center justify-center font-black text-sm">2</span>
+                            <h3 class="text-xl font-display font-bold text-ink">AI Memeriksa Seketika</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-shadow font-bold">Model MobileNetV2 memeriksa foto dan mengklasifikasikan tingkat keparahan dalam sekejap.</p>
+                        <div class="mt-4 flex justify-center">{{ traffic_cone("w-16 h-16") }}</div>
+                    </div>
+
+                    <div class="cara-kerja-mobile-card card-sketch p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-full bg-secondary border-[2px] border-ink flex items-center justify-center font-black text-sm">3</span>
+                            <h3 class="text-xl font-display font-bold text-ink">Tandai Lokasi Peta</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-shadow font-bold">GPS otomatis menandai titik koordinat presisi agar tim PUPR langsung menuju sasaran.</p>
+                        <div class="mt-4 flex justify-center">{{ map_pin("w-14 h-14") }}</div>
+                    </div>
+
+                    <div class="cara-kerja-mobile-card card-sketch p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-8 h-8 rounded-full bg-emerald-400 border-[2px] border-ink flex items-center justify-center font-black text-sm">4</span>
+                            <h3 class="text-xl font-display font-bold text-ink">Pantau Sampai Tuntas</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-shadow font-bold">Lacak status tiket hingga petugas mengunggah foto perbaikan dan menutup tiket.</p>
+                        <div class="mt-4 flex justify-center">{{ road_roller("w-20 h-16") }}</div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 6. SECTION FITUR (#fitur)                                         -->
+        <!-- ================================================================= -->
+        <section id="fitur" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
+            <div class="max-w-6xl mx-auto">
+
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-secondary/40 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                        {{ warning_sign("w-5 h-5") }}
+                        <span>Keunggulan Sistem</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                        Fitur dirancang untuk keandalan.
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
+                        Teknologi mutakhir yang dioptimalkan agar ringan, cepat diakses dari ponsel, dan bebas ketergantungan API pihak ketiga yang berbayar.
+                    </p>
+                </div>
+
+                <div id="fitur-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    <!-- Fitur 1 -->
+                    <div class="fitur-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-sketch bg-primary/30 border-[3px] border-ink flex items-center justify-center mb-4 shadow-[2px_2px_0_var(--color-ink)]">
+                                <i class="fa-solid fa-microchip text-xl text-ink"></i>
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Deteksi Instan AI</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Model ONNX MobileNetV2 berbobot ringan berjalan langsung di server lokal tanpa perlu koneksi internet luar.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t-[2px] border-ink/20 text-xs font-black text-primary">
+                            Inference < 100ms
+                        </div>
+                    </div>
+
+                    <!-- Fitur 2 -->
+                    <div class="fitur-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-sketch bg-secondary/40 border-[3px] border-ink flex items-center justify-center mb-4 shadow-[2px_2px_0_var(--color-ink)]">
+                                <i class="fa-solid fa-map-location-dot text-xl text-ink"></i>
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Geotagging & Peta</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Integrasi peta interaktif Leaflet OpenStreetMap dengan penandaan koordinat latitude & longitude akurat.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t-[2px] border-ink/20 text-xs font-black text-ink">
+                            GPS Presisi Tinggi
+                        </div>
+                    </div>
+
+                    <!-- Fitur 3 -->
+                    <div class="fitur-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mb-4 shadow-[2px_2px_0_var(--color-ink)]">
+                                <i class="fa-solid fa-shield-halved text-xl text-ink"></i>
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Verifikasi Transparan</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Alur kerja tiket berstatus jelas: Diterima &rarr; Diverifikasi &rarr; Sedang Diperbaiki &rarr; Selesai.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t-[2px] border-ink/20 text-xs font-black text-ink">
+                            Pantauan Publik
+                        </div>
+                    </div>
+
+                    <!-- Fitur 4 -->
+                    <div class="fitur-card card-sketch p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-sketch bg-secondary/30 border-[3px] border-ink flex items-center justify-center mb-4 shadow-[2px_2px_0_var(--color-ink)]">
+                                <i class="fa-solid fa-file-csv text-xl text-ink"></i>
+                            </div>
+                            <h3 class="text-xl font-display font-bold text-ink mb-2">Rekap & Ekspor Data</h3>
+                            <p class="text-xs sm:text-sm text-shadow font-bold leading-relaxed">
+                                Ekspor data agregat laporan berkala ke format CSV untuk kebutuhan audit resmi dinas terkait.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-3 border-t-[2px] border-ink/20 text-xs font-black text-ink">
+                            Format Standar CSV
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 7. SECTION UNTUK SIAPA (#peran)                                   -->
+        <!-- ================================================================= -->
+        <section id="peran" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
+            <div class="max-w-6xl mx-auto">
+
+                <div class="text-center max-w-2xl mx-auto mb-14">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-secondary/40 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                        <i class="fa-solid fa-users text-xs"></i>
+                        <span>Kolaborasi Dua Arah</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                        Satu platform, dua peran bersinergi.
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
+                        Menjembatani warga yang aktif mengawal lingkungan dengan dinas terkait yang sigap menindaklanjuti perbaikan.
+                    </p>
+                </div>
+
+                <div id="peran-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <!-- Kartu Peran Warga -->
+                    <div class="peran-card card-sketch p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="h-2 bg-primary w-full absolute top-0 left-0"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[3px_3px_0_var(--color-ink)]">
+                                    <i class="fa-solid fa-user text-2xl text-primary"></i>
+                                </div>
+                                <span class="badge-sketch bg-secondary text-ink font-bold">Warga / Publik</span>
+                            </div>
+                            <h3 class="text-2xl sm:text-3xl font-display font-black text-ink mb-3">Warga Pelapor</h3>
+                            <ul class="flex flex-col gap-3 text-xs sm:text-sm font-bold text-shadow mt-4">
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Lapor cepat foto jalan rusak tanpa registrasi ribet (mode tamu).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Pemeriksaan langsung oleh AI sebelum tiket diserahkan.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Pantau perkembangan laporan secara berkala hingga diperbaiki.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-8 pt-6 border-t-[2px] border-ink/20">
+                            <a href="/login?tab=warga" class="btn-sketch w-full text-center bg-primary text-ink">
+                                <i class="fa-solid fa-right-to-bracket mr-2 text-ink"></i>
+                                <span>Masuk sebagai Warga</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Peran Pengawas PUPR -->
+                    <div class="peran-card card-sketch p-8 flex flex-col justify-between relative overflow-hidden">
+                        <div class="h-2 bg-secondary w-full absolute top-0 left-0"></div>
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-14 h-14 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[3px_3px_0_var(--color-ink)]">
+                                    <i class="fa-solid fa-hard-hat text-2xl text-secondary"></i>
+                                </div>
+                                <span class="badge-sketch bg-ink text-paper font-bold">Dinas PUPR</span>
+                            </div>
+                            <h3 class="text-2xl sm:text-3xl font-display font-black text-ink mb-3">Pengawas Dinas</h3>
+                            <ul class="flex flex-col gap-3 text-xs sm:text-sm font-bold text-shadow mt-4">
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Workspace eksekutif dengan ringkasan status tiket terpadu.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Verifikasi validitas kerusakan jalan berbasis skor AI.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    {{ checkmark("w-5 h-5 text-emerald-600 flex-shrink-0") }}
+                                    <span>Tutup tiket dengan mengunggah foto bukti hasil penambalan jalan.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="mt-8 pt-6 border-t-[2px] border-ink/20">
+                            <a href="/login?tab=pengawas" class="btn-sketch-outline w-full text-center">
+                                <i class="fa-solid fa-shield-halved mr-2 text-primary"></i>
+                                <span>Masuk sebagai Petugas (NIP)</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- 8. SECTION COBA AI (#coba-ai) - INTERAKTIF CLIENT TANPA DB        -->
+        <!-- ================================================================= -->
+        <section id="coba-ai" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
+            <div class="max-w-4xl mx-auto">
+
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-primary/20 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                        <i class="fa-solid fa-flask text-primary"></i>
+                        <span>Uji Coba Langsung</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                        Coba Deteksi AI Sekarang.
+                    </h2>
+                    <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
+                        Unggah foto jalan atau coba sampel yang tersedia. Mesin AI MobileNetV2 akan menganalisis kondisi aspal tanpa menyimpan ke database tiket.
+                    </p>
+                </div>
+
+                <div class="card-sketch p-6 sm:p-8">
+                    
+                    <!-- Drag & Drop Zone -->
+                    <div id="coba-ai-dropzone" class="border-[3px] border-dashed border-ink rounded-sketch p-8 text-center cursor-pointer hover:bg-secondary/15 transition flex flex-col items-center justify-center min-h-[220px]">
+                        <input id="coba-ai-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                        
+                        <div id="coba-ai-placeholder">
+                            <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0_var(--color-ink)]">
+                                {{ camera_flash("w-10 h-10") }}
+                            </div>
+                            <p class="font-display text-xl font-bold text-ink">Tarik & Lepas Foto Jalan ke Sini</p>
+                            <p class="text-xs text-shadow font-bold mt-1">atau klik untuk memilih berkas dari galeri (JPG/PNG)</p>
+                        </div>
+
+                        <!-- Preview Gambar -->
+                        <img id="coba-ai-preview" src="" alt="Pratinjau Citra Uji" class="hidden max-h-56 rounded-sketch border-[3px] border-ink shadow-sketch object-contain">
+                    </div>
+
+                    <!-- Tombol Sampel Cepat -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+                        <span class="text-shadow">Atau coba sampel foto:</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/uploads/demo_lubang.jpg">
+                                <i class="fa-solid fa-triangle-exclamation text-primary mr-1"></i> Sampel Jalan Rusak
+                            </button>
+                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/uploads/demo_mulus.jpg">
+                                <i class="fa-solid fa-road text-secondary mr-1"></i> Sampel Jalan Baik
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Eksekusi Prediksi -->
+                    <div class="mt-6 flex justify-center">
+                        <button id="coba-ai-btn-proses" type="button" disabled class="btn-sketch btn-sketch-lg bg-primary text-ink disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-microchip mr-2"></i>
+                            <span>Analisis Citra dengan AI</span>
+                        </button>
+                    </div>
+
+                    <!-- Box Hasil Analisis -->
+                    <div id="coba-ai-status-box" class="hidden mt-8 pt-6 border-t-[3px] border-ink">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-sketch bg-paper border-[3px] border-ink shadow-sketch">
                             <div>
-                                <span class="text-xs uppercase font-bold tracking-wider opacity-75 block" id="sub-status-teks">Status Deteksi</span>
-                                <h3 id="label-prediksi" class="text-xl sm:text-2xl font-extrabold tracking-tight">--</h3>
+                                <div class="text-xs font-bold text-shadow uppercase tracking-wider">Hasil Klasifikasi MobileNetV2:</div>
+                                <div class="flex items-center gap-3 mt-1">
+                                    <span id="coba-ai-result-text" class="text-2xl font-display font-black text-ink">--</span>
+                                    <span id="coba-ai-badge" class="badge-sketch">--</span>
+                                </div>
+                            </div>
+                            <div class="w-full sm:w-48 text-right">
+                                <div class="text-xs font-bold text-shadow">Tingkat Keyakinan (Confidence):</div>
+                                <div class="text-xl font-mono font-bold text-ink mt-0.5" id="coba-ai-conf-val">0%</div>
+                                <div class="w-full h-3 bg-paper border-[2px] border-ink rounded-full overflow-hidden mt-1">
+                                    <div id="coba-ai-conf-bar" class="h-full bg-primary border-r-[2px] border-ink transition-all duration-500" style="width: 0%"></div>
+                                </div>
                             </div>
                         </div>
-
-                        <!-- CONFIDENCE SCORE PROGRESS BAR -->
-                        <div class="mb-5">
-                            <div class="flex justify-between items-center text-sm font-semibold mb-1.5">
-                                <span class="text-slate-700">Tingkat Keyakinan (*Confidence*)</span>
-                                <span id="confidence-teks" class="font-mono text-base font-bold">--%</span>
-                            </div>
-                            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden p-0.5 border border-slate-200">
-                                <div id="confidence-bar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%"></div>
-                            </div>
-                        </div>
-
-                        <!-- PROBABILITY BREAKDOWN -->
-                        <div class="grid grid-cols-2 gap-3 mb-5">
-                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                                <span class="text-xs text-slate-500 block mb-0.5">Probabilitas Rusak</span>
-                                <span id="prob-rusak-teks" class="text-base font-bold font-mono text-rose-600">--%</span>
-                            </div>
-                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
-                                <span class="text-xs text-slate-500 block mb-0.5">Probabilitas Mulus</span>
-                                <span id="prob-mulus-teks" class="text-base font-bold font-mono text-emerald-600">--%</span>
-                            </div>
-                        </div>
-
-                        <!-- NOTE / GATEKEEPER INFO -->
-                        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-blue-900">
-                            <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
-                            <span id="catatan-gatekeeper">--</span>
-                        </div>
-
                     </div>
 
                 </div>
 
-            </div>
-
-        </section>
-
-        <!-- CARA KERJA & METODOLOGI SECTION -->
-        <section id="metodologi" class="mb-16">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">Arsitektur & Rekayasa</span>
-                <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Bagaimana RoadGuard Bekerja?</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Step 1 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold mb-4">
-                        1
-                    </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-2">Smart Road Gatekeeper</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Citra diperiksa terlebih dahulu pada ruang warna HSV untuk memverifikasi nilai saturasi aspal. Gambar non-jalan (wajah, ruangan, benda) otomatis disaring untuk mencegah salah prediksi.
-                    </p>
-                </div>
-
-                <!-- Step 2 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold mb-4">
-                        2
-                    </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-2">MobileNetV2 Backbone</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Fitur visual diekstraksi menggunakan backbone *MobileNetV2* berbobot ImageNet dengan teknik *Depthwise Separable Convolution* yang sangat ringan (&lt; 15 MB) dan efisien di CPU.
-                    </p>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold mb-4">
-                        3
-                    </div>
-                    <h3 class="font-bold text-slate-800 text-base mb-2">Classification Head</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed">
-                        Layer kustom (Dropout 0.3, Linear 128 ReLU, Linear 2 Softmax) menghasilkan probabilitas biner dengan akurasi validasi mencapai <strong>94.29%</strong> dan ROC-AUC <strong>0.9504</strong>.
-                    </p>
-                </div>
             </div>
         </section>
 
-        <!-- TIM PENGEMBANG SECTION -->
-        <section id="tim" class="mb-12">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">Kolaborasi Tim</span>
-                <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Tim Pengembang RoadGuard</h2>
-                <p class="text-slate-500 text-sm mt-1">Mata Kuliah: Pengembangan Aplikasi Berbasis AI</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Anggota 1 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                        1
+        <!-- ================================================================= -->
+        <!-- 9. SECTION CTA AKHIR (#cta) - ROAD SIGN METAPHOR                  -->
+        <!-- ================================================================= -->
+        <section id="cta" class="relative py-24 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper overflow-hidden text-center">
+            <div class="max-w-4xl mx-auto flex flex-col items-center">
+                
+                <!-- Rambu Jalan Metaphor (JALAN DITUTUP -> JALAN TERBUKA) -->
+                <div id="cta-road-sign" class="mb-6 card-sketch p-4 bg-paper max-w-sm w-full mx-auto transform transition duration-500 shadow-sketch">
+                    <div class="road-hazard-stripe h-3 rounded-t-sm mb-3 border-b-[2px] border-ink"></div>
+                    <div class="text-xs font-mono font-black text-shadow tracking-widest uppercase">STATUS LINTASAN</div>
+                    <div id="cta-sign-text" class="font-display text-4xl font-black text-primary tracking-wide my-1">
+                        JALAN DITUTUP
                     </div>
-                    <h3 class="font-bold text-slate-900 text-base">Anggota 1</h3>
-                    <p class="text-xs font-semibold text-blue-600 mb-2">Data Engineer & Pipeline Lead</p>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Ekstraksi video mentah (16 video), penyaringan kualitas citra Computer Vision, kurasi dataset seimbang (RDDC 2024 & Primer), serta pipeline augmentasi.
-                    </p>
+                    <div class="text-[11px] font-bold text-shadow">Kawal perbaikan jalan sampai dibuka kembali dengan aman</div>
                 </div>
 
-                <!-- Anggota 2 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                        2
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-base">Anggota 2</h3>
-                    <p class="text-xs font-semibold text-indigo-600 mb-2">AI / Deep Learning Specialist</p>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Perancangan Transfer Learning MobileNetV2, pelatihan 2 fase (Warm-Up & Fine-Tuning), optimasi AdamW, evaluasi metrik (Confusion Matrix & ROC-AUC).
-                    </p>
+                <h2 class="text-4xl sm:text-6xl font-display font-black text-ink max-w-2xl leading-tight">
+                    Mari wujudkan jalanan yang aman dan layak bersama.
+                </h2>
+                <p class="mt-4 text-base sm:text-lg font-bold text-shadow max-w-xl">
+                    Satu foto laporan dari Anda adalah langkah awal mencegah kecelakaan bagi ratusan pengguna jalan lainnya.
+                </p>
+
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-4 w-full">
+                    <a href="/lapor" class="btn-sketch btn-sketch-lg bg-primary text-ink w-full sm:w-auto">
+                        <i class="fa-solid fa-camera mr-2"></i>
+                        <span>Laporkan Jalan Sekarang</span>
+                    </a>
+                    <a href="/login?tab=warga" class="btn-sketch-outline btn-sketch-lg w-full sm:w-auto">
+                        <i class="fa-solid fa-right-to-bracket mr-2 text-primary"></i>
+                        <span>Masuk Akun Warga</span>
+                    </a>
                 </div>
 
-                <!-- Anggota 3 -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
-                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                        3
-                    </div>
-                    <h3 class="font-bold text-slate-900 text-base">Anggota 3</h3>
-                    <p class="text-xs font-semibold text-emerald-600 mb-2">Fullstack & Deployment Lead</p>
-                    <p class="text-xs text-slate-500 leading-relaxed">
-                        Pengembangan Web App Flask responsif, integrasi pipeline inferensi, deployment WSGI PythonAnywhere, perancangan antarmuka pengguna (UI/UX).
-                    </p>
-                </div>
             </div>
         </section>
 
-    </main>
+        <!-- ================================================================= -->
+        <!-- 10. FOOTER                                                        -->
+        <!-- ================================================================= -->
+        <footer class="relative bg-paper border-t-[3px] border-ink pt-12 pb-8 px-4 sm:px-6 lg:px-12">
+            <!-- Animated Road Marking Line Running Above Footer -->
+            <div class="w-full h-3 animated-road-stripe border-b-[2px] border-ink mb-8 opacity-80"></div>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <p>&copy; 2026 RoadGuard - Sistem Klasifikasi Kerusakan Jalan Berbasis AI. Dibuat dengan Agile Scrum.</p>
-    </footer>
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center justify-between">
+                
+                <div class="md:col-span-5 flex flex-col items-start">
+                    <a href="/" class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[2px_2px_0_var(--color-ink)]" data-cone-easteregg>
+                            {{ traffic_cone("w-6 h-6") }}
+                        </div>
+                        <span class="font-display text-2xl font-black text-ink">Road<span class="text-primary">Guard</span></span>
+                    </a>
+                    <p class="mt-2 text-xs font-bold text-shadow max-w-sm">
+                        Sistem Klasifikasi Kerusakan Jalan Berbasis AI & Pelaporan Kolaboratif Transparan Warga dan Dinas PUPR.
+                    </p>
+                </div>
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script src="/static/js/main.js?v=20261126_4"></script>
+                <div class="md:col-span-4 flex flex-wrap items-center gap-4 text-xs font-bold text-shadow">
+                    <a href="#masalah" class="hover:text-ink transition">Masalah Jalan</a>
+                    <span>•</span>
+                    <a href="#cara-kerja" class="hover:text-ink transition">Cara Kerja</a>
+                    <span>•</span>
+                    <a href="#fitur" class="hover:text-ink transition">Fitur AI</a>
+                    <span>•</span>
+                    <a href="/riwayat-laporan" class="hover:text-ink transition">Riwayat Tiket</a>
+                </div>
+
+                <div class="md:col-span-3 text-left md:text-right text-xs font-bold text-shadow">
+                    <p>&copy; 2026 RoadGuard Team.</p>
+                    <p class="text-[11px] text-shadow mt-0.5">Kelompok 8 - AIT Semester 5</p>
+                </div>
+
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPTS (GSAP, ScrollTrigger, Lenis lokal dari static/vendor/)         -->
+    <!-- ===================================================================== -->
+    <script src="/static/vendor/gsap.min.js"></script>
+    <script src="/static/vendor/ScrollTrigger.min.js"></script>
+    <script src="/static/vendor/lenis.min.js"></script>
+    <script src="/static/js/landing.js?v=20261127_3"></script>
 </body>
 </html>

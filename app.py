@@ -173,7 +173,8 @@ def halaman_login():
     """Halaman portal autentikasi terpadu (Warga & Petugas PUPR)."""
     if session.get("role") == "pengawas":
         return redirect(url_for("dashboard_pengawas"))
-    return render_template("login.html")
+    tab = request.args.get("tab", "warga")
+    return render_template("login.html", active_tab=tab)
 
 @app.route("/logout")
 def proses_logout():
@@ -533,6 +534,7 @@ def ekspor_laporan_csv():
         headers={"Content-Disposition": f"attachment; filename={nama_file_unduh}"}
     )
 
+@app.route("/api/predict", methods=["POST"])
 @app.route("/prediksi", methods=["POST"])
 def proses_prediksi():
     """API Endpoint untuk memproses citra yang diunggah dan mengembalikan hasil prediksi."""

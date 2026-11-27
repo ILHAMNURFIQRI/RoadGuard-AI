@@ -1,0 +1,23 @@
+/* src/tokens.css - RoadGuard UI/UX Design System Tokens (DESIGN.md Section 4.1) */
+:root {
+  --color-primary: #D97724;
+  --color-secondary: #EAA340;
+  --color-ink: #242426;
+  --color-shadow: #45464B;
+  --color-paper: #F9F7F2;
+
+  --color-primary-hover: #C2651B;
+  --color-primary-soft: #FAF3EA;
+
+  --font-display: "Caveat Brush", "Patrick Hand SC", Georgia, serif;
+  --font-body: "Nunito", "DM Sans", system-ui, sans-serif;
+
+  --radius: 16px;
+  --stroke: 3px;
+  --shadow-sketch: 4px 4px 0 var(--color-ink);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.25s;
+  --dur-base: 0.6s;
+  --dur-slow: 0.9s;
+}

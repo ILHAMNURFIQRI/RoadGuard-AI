@@ -1,39 +1,62 @@
+{% from "components/icons.html" import traffic_cone, road_barrier, warning_sign %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk Sistem - RoadGuard AI</title>
+    <title>Portal Akses - RoadGuard AI</title>
     <!-- TailwindCSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
+    <!-- Google Fonts: Caveat Brush (Display) & Nunito (Body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gradient-bg {
-            background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, rgba(243, 244, 246, 0.6) 90%);
-        }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between gradient-bg">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand+SC&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Hand-Drawn Sketch CSS -->
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_2">
 
-    <!-- NAVBAR SEDERHANA -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "var(--color-primary)",
+                        secondary: "var(--color-secondary)",
+                        ink: "var(--color-ink)",
+                        shadow: "var(--color-shadow)",
+                        paper: "var(--color-paper)",
+                    },
+                    fontFamily: {
+                        display: "var(--font-display)",
+                        body: "var(--font-body)",
+                    },
+                    boxShadow: {
+                        sketch: "var(--shadow-sketch)",
+                    },
+                    borderRadius: {
+                        sketch: "var(--radius)",
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-ink min-h-screen flex flex-col justify-between">
+
+    <!-- NAVBAR SKETSA -->
+    <header class="bg-paper border-b-[3px] border-ink sticky top-0 z-30 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
-                    <i class="fa-solid fa-road text-xl"></i>
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] group-hover:-translate-y-0.5 transition">
+                    {{ traffic_cone("w-7 h-7") }}
                 </div>
                 <div>
-                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Road<span class="text-blue-600">Guard</span></span>
-                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">Sistem Layanan</span>
+                    <span class="font-display text-2xl tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
+                    <span class="ml-2 px-2 py-0.5 text-xs font-bold bg-secondary text-ink border-[2px] border-ink rounded-full">Sistem Layanan</span>
                 </div>
             </a>
-            <a href="/" class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 transition flex items-center gap-1.5">
+            <a href="/" class="text-xs sm:text-sm font-bold text-ink hover:text-primary transition flex items-center gap-2 px-3 py-1.5 rounded-sketch border-[2px] border-transparent hover:border-ink hover:bg-paper">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Kembali ke Beranda</span>
             </a>
@@ -42,30 +65,36 @@
 
     <!-- KONTEN AUTENTIKASI -->
     <main class="flex-grow flex items-center justify-center p-4 sm:p-6 lg:p-8">
-        <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+        <div class="w-full max-w-lg card-sketch overflow-hidden relative">
             
+            <!-- AKSEN GARIS HAZARD KEAMANAN JALAN -->
+            <div class="h-2 road-hazard-stripe border-b-[3px] border-ink w-full"></div>
+
             <!-- HEADER KARTU -->
             <div class="p-6 sm:p-8 pb-4 text-center">
-                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Portal Akses RoadGuard</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-sketch bg-paper border-[3px] border-ink shadow-sketch mb-2">
+                    {{ warning_sign("w-8 h-8") }}
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-display font-bold text-ink tracking-wide">Portal Akses RoadGuard</h1>
+                <p class="text-xs sm:text-sm text-shadow mt-0.5 font-bold">
                     Silakan pilih peran Anda untuk melanjutkan ke layanan pelaporan atau pemantauan.
                 </p>
 
-                <!-- TAB ROLE (WARGA vs PENGAWAS) -->
-                <div class="mt-6 p-1 bg-slate-100 rounded-2xl flex items-center gap-1 border border-slate-200">
-                    <button type="button" id="tab-warga" onclick="pilihRole('warga')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-white text-blue-700 shadow-sm">
-                        <i class="fa-solid fa-user"></i>
+                <!-- TAB ROLE (WARGA vs PENGAWAS PUPR) -->
+                <div class="mt-6 p-1.5 bg-paper rounded-sketch flex items-center gap-2 border-[3px] border-ink shadow-[2px_2px_0_var(--color-ink)]">
+                    <button type="button" id="tab-warga" onclick="pilihRole('warga')" class="flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-ink text-paper border-[2px] border-ink shadow-sm">
+                        <i class="fa-solid fa-user text-secondary"></i>
                         <span>Pengguna (Warga)</span>
                     </button>
-                    <button type="button" id="tab-petugas" onclick="pilihRole('petugas')" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:text-slate-900">
-                        <i class="fa-solid fa-shield-halved"></i>
+                    <button type="button" id="tab-petugas" onclick="pilihRole('petugas')" class="flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-secondary/40 border-[2px] border-transparent">
+                        <i class="fa-solid fa-hard-hat text-primary"></i>
                         <span>Pengawas (PUPR)</span>
                     </button>
                 </div>
             </div>
 
             <!-- FLASH ALERT / NOTIFIKASI ERROR -->
-            <div id="alert-box" class="hidden mx-6 sm:mx-8 mb-4 p-3.5 rounded-xl text-xs flex items-center gap-2.5">
+            <div id="alert-box" class="hidden mx-6 sm:mx-8 mb-4 p-3.5 rounded-sketch border-[3px] border-ink text-xs flex items-center gap-2.5 font-bold transition shadow-sketch">
                 <i id="alert-icon" class="fa-solid fa-circle-exclamation text-base"></i>
                 <span id="alert-text">--</span>
             </div>
@@ -76,14 +105,14 @@
             <div id="konten-warga" class="p-6 sm:p-8 pt-2">
                 
                 <!-- SUB-MENU WARGA: LOGIN AKUN vs MODE TAMU vs DAFTAR -->
-                <div class="flex items-center justify-center gap-4 text-xs font-semibold mb-6 border-b border-slate-100 pb-3">
-                    <button type="button" id="subtab-login" onclick="gantiSubWarga('login')" class="text-blue-600 border-b-2 border-blue-600 pb-2 cursor-pointer">
+                <div class="flex items-center justify-center gap-3 sm:gap-5 text-xs font-bold mb-6 border-b-[2px] border-ink pb-3">
+                    <button type="button" id="subtab-login" onclick="gantiSubWarga('login')" class="text-primary border-b-[3px] border-primary pb-2 cursor-pointer font-black">
                         Masuk Akun
                     </button>
-                    <button type="button" id="subtab-tamu" onclick="gantiSubWarga('tamu')" class="text-slate-400 hover:text-slate-700 pb-2 cursor-pointer">
+                    <button type="button" id="subtab-tamu" onclick="gantiSubWarga('tamu')" class="text-shadow hover:text-ink pb-2 cursor-pointer">
                         Lapor Cepat (Tamu)
                     </button>
-                    <button type="button" id="subtab-daftar" onclick="gantiSubWarga('daftar')" class="text-slate-400 hover:text-slate-700 pb-2 cursor-pointer">
+                    <button type="button" id="subtab-daftar" onclick="gantiSubWarga('daftar')" class="text-shadow hover:text-ink pb-2 cursor-pointer">
                         Daftar Baru
                     </button>
                 </div>
@@ -91,27 +120,25 @@
                 <!-- FORM 1A: LOGIN AKUN WARGA -->
                 <form id="form-login-warga" onsubmit="handleLoginWarga(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username / Kontak</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="warga-kontak" required placeholder="Contoh: pengguna1 atau email@anda.com" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Username / Kontak</label>
+                        <input type="text" id="warga-kontak" required placeholder="pengguna1 atau email@anda.com" class="input-sketch">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="password" id="warga-password" required placeholder="Masukkan kata sandi" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Kata Sandi</label>
+                        <input type="password" id="warga-password" required placeholder="Masukkan kata sandi" class="input-sketch">
                     </div>
 
                     <!-- SHORTCUT DEMO WARGA -->
-                    <div class="p-2.5 bg-blue-50/70 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900">
-                        <span><i class="fa-solid fa-bolt text-blue-500 mr-1"></i> Demo: <b>pengguna1</b> / <b>warga123</b></span>
-                        <button type="button" onclick="isiDemoWarga()" class="text-[11px] font-bold text-blue-700 underline hover:text-blue-900 cursor-pointer">Gunakan</button>
+                    <div class="p-3 bg-paper border-[2px] border-ink rounded-sketch flex items-center justify-between text-xs text-ink shadow-[2px_2px_0_var(--color-ink)]">
+                        <span class="flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-bolt text-primary"></i>
+                            <span>Demo: <b class="font-mono bg-paper px-1.5 py-0.5 rounded border border-ink">pengguna1</b> / <b class="font-mono bg-paper px-1.5 py-0.5 rounded border border-ink">warga123</b></span>
+                        </span>
+                        <button type="button" onclick="isiDemoWarga()" class="text-xs font-black text-primary hover:text-ink underline cursor-pointer">Gunakan</button>
                     </div>
 
-                    <button type="submit" id="btn-submit-warga" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <!-- TOMBOL SUBMIT SKETSA (TEKS INK DI ATAS PRIMARY) -->
+                    <button type="submit" id="btn-submit-warga" class="w-full btn-sketch">
                         <span>Masuk sebagai Warga</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
                     </button>
@@ -119,26 +146,23 @@
 
                 <!-- FORM 1B: LAPOR CEPAT (MODE TAMU) -->
                 <form id="form-tamu-warga" onsubmit="handleTamuWarga(event)" class="hidden space-y-4">
-                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
-                        <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
-                        <b>Opsi Lapor Cepat:</b> Tidak perlu registrasi password! Cukup isi Nama dan Kontak untuk menerima pembaruan tiket penanganan jalan.
+                    <div class="p-3.5 bg-paper border-[2px] border-ink rounded-sketch text-xs text-ink shadow-[2px_2px_0_var(--color-ink)] leading-relaxed">
+                        <div class="font-black flex items-center gap-1.5 text-primary mb-1">
+                            <i class="fa-solid fa-traffic-cone"></i>
+                            <span>Layanan Lapor Cepat (Tanpa Password)</span>
+                        </div>
+                        Cukup isi Nama & Kontak untuk langsung menerbitkan tiket dan menerima pembaruan progres pengerjaan dinas.
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap Pelapor</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-id-badge absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="tamu-nama" required placeholder="Contoh: Budi Prasetyo" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Nama Lengkap Pelapor</label>
+                        <input type="text" id="tamu-nama" required placeholder="Contoh: Budi Prasetyo" class="input-sketch">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">No. WhatsApp / Email</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-phone absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="tamu-kontak" required placeholder="Contoh: 08123456789 atau email@anda.com" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">No. WhatsApp / Email</label>
+                        <input type="text" id="tamu-kontak" required placeholder="Contoh: 08123456789 atau email@anda.com" class="input-sketch">
                     </div>
 
-                    <button type="submit" id="btn-submit-tamu" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="submit" id="btn-submit-tamu" class="w-full btn-sketch bg-secondary hover:bg-primary">
                         <i class="fa-solid fa-paper-plane text-xs"></i>
                         <span>Lanjut ke Formulir Laporan</span>
                     </button>
@@ -147,88 +171,82 @@
                 <!-- FORM 1C: DAFTAR AKUN WARGA -->
                 <form id="form-daftar-warga" onsubmit="handleDaftarWarga(event)" class="hidden space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-user-plus absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="daftar-nama" required placeholder="Nama lengkap Anda" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <input type="text" id="daftar-nama" required placeholder="Nama lengkap Anda" class="input-sketch">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email / No. WhatsApp</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="daftar-kontak" required placeholder="Kontak aktif" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Email / No. WhatsApp</label>
+                        <input type="text" id="daftar-kontak" required placeholder="Kontak aktif" class="input-sketch">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Buat Kata Sandi</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="password" id="daftar-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-blue-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Buat Kata Sandi</label>
+                        <input type="password" id="daftar-password" required minlength="6" placeholder="Minimal 6 karakter" class="input-sketch">
                     </div>
 
-                    <button type="submit" id="btn-submit-daftar" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-user-check text-xs"></i>
-                        <span>Daftar & Masuk</span>
+                    <button type="submit" id="btn-submit-daftar" class="w-full btn-sketch">
+                        <i class="fa-solid fa-user-plus text-xs"></i>
+                        <span>Daftar Akun Baru</span>
                     </button>
                 </form>
 
             </div>
 
             <!-- ================================================================= -->
-            <!-- 2. KONTEN TAB PENGAWAS (Staf / Dinas PUPR) -->
+            <!-- 2. KONTEN TAB PENGAWAS (Petugas Dinas PUPR) -->
             <!-- ================================================================= -->
-            <div id="konten-petugas" class="hidden p-6 sm:p-8 pt-2">
-                <div class="mb-5 p-3.5 bg-indigo-50 border border-indigo-200 rounded-2xl flex items-start gap-3 text-xs text-indigo-900 leading-relaxed">
-                    <i class="fa-solid fa-building-columns text-indigo-600 text-base mt-0.5"></i>
-                    <div>
-                        <span class="font-bold block mb-0.5">Portal Staf Dinas Bina Marga / PUPR</span>
-                        Gunakan NIP resmi dan kredensial pengawas Anda untuk memvalidasi tiket masuk dan mengelola penambalan jalan.
+            <div id="konten-petugas" class="hidden p-6 sm:p-8 pt-4">
+                
+                <div class="mb-5 p-3.5 bg-paper rounded-sketch border-[2px] border-ink text-xs text-ink shadow-[2px_2px_0_var(--color-ink)] flex items-start gap-2.5">
+                    <div class="w-8 h-8 rounded-sketch bg-ink text-primary flex items-center justify-center shrink-0 border border-ink">
+                        <i class="fa-solid fa-shield-halved text-sm"></i>
                     </div>
+                    <p class="leading-relaxed font-bold">
+                        Akses khusus petugas berwenang Dinas Bina Marga PUPR untuk audit triase, penugasan teknis lapangan, dan penutupan tiket perbaikan.
+                    </p>
                 </div>
 
                 <form id="form-login-petugas" onsubmit="handleLoginPetugas(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">NIP (Nomor Induk Pegawai)</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-address-card absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="text" id="petugas-nip" required placeholder="Contoh: 12345678" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Nomor Induk Pegawai (NIP)</label>
+                        <input type="text" id="petugas-nip" required placeholder="Contoh: 12345678" class="input-sketch font-mono">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi Petugas</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-key absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
-                            <input type="password" id="petugas-password" required placeholder="Masukkan kata sandi dinas" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 focus:border-indigo-500 focus:bg-white rounded-xl text-sm transition outline-none">
-                        </div>
+                        <label class="block text-xs font-bold text-ink uppercase tracking-wider mb-1">Kata Sandi Akun Dinas</label>
+                        <input type="password" id="petugas-password" required placeholder="Kata sandi petugas" class="input-sketch">
                     </div>
 
-                    <!-- SHORTCUT DEMO PETUGAS -->
-                    <div class="p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl flex items-center justify-between text-xs text-indigo-900">
-                        <span><i class="fa-solid fa-bolt text-indigo-500 mr-1"></i> Demo: <b>12345678</b> / <b>admin123</b></span>
-                        <button type="button" onclick="isiDemoPetugas()" class="text-[11px] font-bold text-indigo-700 underline hover:text-indigo-900 cursor-pointer">Gunakan</button>
+                    <!-- SHORTCUT DEMO PENGAWAS -->
+                    <div class="p-3 bg-paper border-[2px] border-ink rounded-sketch flex items-center justify-between text-xs text-ink shadow-[2px_2px_0_var(--color-ink)]">
+                        <span class="flex items-center gap-1.5 font-bold">
+                            <i class="fa-solid fa-user-shield text-primary"></i>
+                            <span>Demo: <b class="font-mono bg-paper px-1.5 py-0.5 rounded border border-ink">12345678</b> / <b class="font-mono bg-paper px-1.5 py-0.5 rounded border border-ink">admin123</b></span>
+                        </span>
+                        <button type="button" onclick="isiDemoPetugas()" class="text-xs font-black text-primary hover:text-ink underline cursor-pointer">Gunakan</button>
                     </div>
 
-                    <button type="submit" id="btn-submit-petugas" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
-                        <i class="fa-solid fa-chart-line text-xs"></i>
-                        <span>Masuk ke Executive Dashboard</span>
+                    <button type="submit" id="btn-submit-petugas" class="w-full btn-sketch">
+                        <i class="fa-solid fa-shield-halved text-xs"></i>
+                        <span>Masuk sebagai Pengawas PUPR</span>
                     </button>
                 </form>
+
             </div>
 
         </div>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    <!-- FOOTER SKETSA -->
+    <footer class="bg-paper border-t-[3px] border-ink py-4 text-center text-xs text-shadow font-bold">
         <p>&copy; 2026 RoadGuard - Sistem Klasifikasi & Pelaporan Kerusakan Jalan Berbasis AI</p>
     </footer>
 
-    <!-- LOGIKA JAVASCRIPT AUTHENTICATION -->
+    <!-- LOGIKA JAVASCRIPT AUTENTIKASI -->
     <script>
-        // Tab Role Utama: Warga vs Petugas
+        let peranAktif = "warga";
+        let subWargaAktif = "login";
+
         function pilihRole(role) {
+            peranAktif = role;
             const tabWarga = document.getElementById("tab-warga");
             const tabPetugas = document.getElementById("tab-petugas");
             const kontenWarga = document.getElementById("konten-warga");
@@ -236,69 +254,64 @@
             sembunyikanAlert();
 
             if (role === "warga") {
-                tabWarga.className = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-white text-blue-700 shadow-sm";
-                tabPetugas.className = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:text-slate-900";
+                tabWarga.className = "flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-ink text-paper border-[2px] border-ink shadow-sm";
+                tabPetugas.className = "flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-secondary/40 border-[2px] border-transparent";
                 kontenWarga.classList.remove("hidden");
                 kontenPetugas.classList.add("hidden");
             } else {
-                tabPetugas.className = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-white text-indigo-700 shadow-sm";
-                tabWarga.className = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-slate-600 hover:text-slate-900";
+                tabPetugas.className = "flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-ink text-paper border-[2px] border-ink shadow-sm";
+                tabWarga.className = "flex-1 py-2 px-3 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-secondary/40 border-[2px] border-transparent";
                 kontenPetugas.classList.remove("hidden");
                 kontenWarga.classList.add("hidden");
             }
         }
 
-        // Sub-Tab Warga: Login vs Tamu vs Daftar
         function gantiSubWarga(sub) {
-            const subLogin = document.getElementById("subtab-login");
-            const subTamu = document.getElementById("subtab-tamu");
-            const subDaftar = document.getElementById("subtab-daftar");
+            subWargaAktif = sub;
+            const subtabLogin = document.getElementById("subtab-login");
+            const subtabTamu = document.getElementById("subtab-tamu");
+            const subtabDaftar = document.getElementById("subtab-daftar");
+
             const formLogin = document.getElementById("form-login-warga");
             const formTamu = document.getElementById("form-tamu-warga");
             const formDaftar = document.getElementById("form-daftar-warga");
+
             sembunyikanAlert();
 
-            [subLogin, subTamu, subDaftar].forEach(btn => {
-                btn.className = "text-slate-400 hover:text-slate-700 pb-2 cursor-pointer";
+            [subtabLogin, subtabTamu, subtabDaftar].forEach(btn => {
+                btn.className = "text-shadow hover:text-ink pb-2 cursor-pointer font-bold";
             });
             [formLogin, formTamu, formDaftar].forEach(f => f.classList.add("hidden"));
 
             if (sub === "login") {
-                subLogin.className = "text-blue-600 border-b-2 border-blue-600 pb-2 cursor-pointer font-bold";
+                subtabLogin.className = "text-primary border-b-[3px] border-primary pb-2 cursor-pointer font-black";
                 formLogin.classList.remove("hidden");
             } else if (sub === "tamu") {
-                subTamu.className = "text-emerald-600 border-b-2 border-emerald-600 pb-2 cursor-pointer font-bold";
+                subtabTamu.className = "text-primary border-b-[3px] border-primary pb-2 cursor-pointer font-black";
                 formTamu.classList.remove("hidden");
-            } else {
-                subDaftar.className = "text-blue-600 border-b-2 border-blue-600 pb-2 cursor-pointer font-bold";
+            } else if (sub === "daftar") {
+                subtabDaftar.className = "text-primary border-b-[3px] border-primary pb-2 cursor-pointer font-black";
                 formDaftar.classList.remove("hidden");
             }
         }
 
-        // Helper Isi Demo
-        function isiDemoWarga() {
-            document.getElementById("warga-kontak").value = "pengguna1";
-            document.getElementById("warga-password").value = "warga123";
-        }
-
-        function isiDemoPetugas() {
-            document.getElementById("petugas-nip").value = "12345678";
-            document.getElementById("petugas-password").value = "admin123";
-        }
-
-        function tampilkanAlert(pesan, tipe = "error") {
+        function tampilkanAlert(pesan, jenis = "error") {
             const box = document.getElementById("alert-box");
             const text = document.getElementById("alert-text");
             const icon = document.getElementById("alert-icon");
-            box.classList.remove("hidden", "bg-rose-50", "border-rose-200", "text-rose-900", "bg-emerald-50", "border-emerald-200", "text-emerald-900");
 
-            if (tipe === "success") {
-                box.classList.add("bg-emerald-50", "border", "border-emerald-200", "text-emerald-900");
-                icon.className = "fa-solid fa-circle-check text-emerald-600 text-base";
+            box.classList.remove("hidden", "bg-paper", "bg-secondary", "text-ink");
+
+            if (jenis === "error") {
+                box.classList.add("bg-paper", "text-ink");
+                box.style.borderColor = "var(--color-ink)";
+                icon.className = "fa-solid fa-triangle-exclamation text-primary text-base";
             } else {
-                box.classList.add("bg-rose-50", "border", "border-rose-200", "text-rose-900");
-                icon.className = "fa-solid fa-triangle-exclamation text-rose-600 text-base";
+                box.classList.add("bg-secondary", "text-ink");
+                box.style.borderColor = "var(--color-ink)";
+                icon.className = "fa-solid fa-circle-check text-ink text-base";
             }
+
             text.textContent = pesan;
         }
 
@@ -306,15 +319,30 @@
             document.getElementById("alert-box").classList.add("hidden");
         }
 
-        // Handler 1: Login Warga
+        function isiDemoWarga() {
+            gantiSubWarga('login');
+            document.getElementById("warga-kontak").value = "pengguna1";
+            document.getElementById("warga-password").value = "warga123";
+        }
+
+        function isiDemoPetugas() {
+            pilihRole('petugas');
+            document.getElementById("petugas-nip").value = "12345678";
+            document.getElementById("petugas-password").value = "admin123";
+        }
+
+        // =====================================================================
+        // SUBMIT HANDLERS
+        // =====================================================================
         async function handleLoginWarga(e) {
             e.preventDefault();
-            const kontak = document.getElementById("warga-kontak").value;
-            const password = document.getElementById("warga-password").value;
             const btn = document.getElementById("btn-submit-warga");
-
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Memvalidasi...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Memproses Masuk...</span>';
+            sembunyikanAlert();
+
+            const kontak = document.getElementById("warga-kontak").value.trim();
+            const password = document.getElementById("warga-password").value;
 
             try {
                 const res = await fetch("/api/auth/login-warga", {
@@ -327,10 +355,12 @@
                 btn.innerHTML = '<span>Masuk sebagai Warga</span> <i class="fa-solid fa-arrow-right text-xs"></i>';
 
                 if (res.ok && data.status === "success") {
-                    tampilkanAlert("Berhasil masuk! Mengalihkan ke halaman laporan...", "success");
-                    setTimeout(() => { window.location.href = data.redirect || "/"; }, 600);
+                    tampilkanAlert("Login sukses! Mengarahkan...", "success");
+                    setTimeout(() => {
+                        window.location.href = data.redirect || "/";
+                    }, 600);
                 } else {
-                    tampilkanAlert(data.pesan || "Username atau kata sandi warga salah.");
+                    tampilkanAlert(data.pesan || "Username atau password salah.");
                 }
             } catch (err) {
                 btn.disabled = false;
@@ -339,15 +369,15 @@
             }
         }
 
-        // Handler 2: Lapor Cepat (Mode Tamu)
         async function handleTamuWarga(e) {
             e.preventDefault();
-            const nama = document.getElementById("tamu-nama").value;
-            const kontak = document.getElementById("tamu-kontak").value;
             const btn = document.getElementById("btn-submit-tamu");
-
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Mempersiapkan...</span>';
+            sembunyikanAlert();
+
+            const nama = document.getElementById("tamu-nama").value.trim();
+            const kontak = document.getElementById("tamu-kontak").value.trim();
 
             try {
                 const res = await fetch("/api/auth/tamu", {
@@ -360,10 +390,9 @@
                 btn.innerHTML = '<i class="fa-solid fa-paper-plane text-xs"></i> <span>Lanjut ke Formulir Laporan</span>';
 
                 if (res.ok && data.status === "success") {
-                    tampilkanAlert("Mode Lapor Cepat Aktif! Mengalihkan...", "success");
-                    setTimeout(() => { window.location.href = data.redirect || "/"; }, 500);
+                    window.location.href = data.redirect || "/lapor";
                 } else {
-                    tampilkanAlert(data.pesan || "Gagal masuk mode tamu.");
+                    tampilkanAlert(data.pesan || "Gagal memulai sesi tamu.");
                 }
             } catch (err) {
                 btn.disabled = false;
@@ -372,16 +401,16 @@
             }
         }
 
-        // Handler 3: Daftar Warga Baru
         async function handleDaftarWarga(e) {
             e.preventDefault();
-            const nama = document.getElementById("daftar-nama").value;
-            const kontak = document.getElementById("daftar-kontak").value;
-            const password = document.getElementById("daftar-password").value;
             const btn = document.getElementById("btn-submit-daftar");
-
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Mendaftarkan...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Mendaftarkan Akun...</span>';
+            sembunyikanAlert();
+
+            const nama = document.getElementById("daftar-nama").value.trim();
+            const kontak = document.getElementById("daftar-kontak").value.trim();
+            const password = document.getElementById("daftar-password").value;
 
             try {
                 const res = await fetch("/api/auth/daftar-warga", {
@@ -391,30 +420,32 @@
                 });
                 const data = await res.json();
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-user-check text-xs"></i> <span>Daftar & Masuk</span>';
+                btn.innerHTML = '<i class="fa-solid fa-user-plus text-xs"></i> <span>Daftar Akun Baru</span>';
 
                 if (res.ok && data.status === "success") {
-                    tampilkanAlert("Pendaftaran berhasil! Mengalihkan...", "success");
-                    setTimeout(() => { window.location.href = data.redirect || "/"; }, 600);
+                    tampilkanAlert("Pendaftaran berhasil! Mengarahkan ke formulir...", "success");
+                    setTimeout(() => {
+                        window.location.href = data.redirect || "/lapor";
+                    }, 700);
                 } else {
                     tampilkanAlert(data.pesan || "Pendaftaran gagal.");
                 }
             } catch (err) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-user-check text-xs"></i> <span>Daftar & Masuk</span>';
+                btn.innerHTML = '<i class="fa-solid fa-user-plus text-xs"></i> <span>Daftar Akun Baru</span>';
                 tampilkanAlert("Gagal menghubungi server: " + err.message);
             }
         }
 
-        // Handler 4: Login Petugas PUPR
         async function handleLoginPetugas(e) {
             e.preventDefault();
-            const nip = document.getElementById("petugas-nip").value;
-            const password = document.getElementById("petugas-password").value;
             const btn = document.getElementById("btn-submit-petugas");
-
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Memvalidasi NIP...</span>';
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Verifikasi NIP Dinas...</span>';
+            sembunyikanAlert();
+
+            const nip = document.getElementById("petugas-nip").value.trim();
+            const password = document.getElementById("petugas-password").value;
 
             try {
                 const res = await fetch("/api/auth/login-petugas", {
@@ -424,20 +455,37 @@
                 });
                 const data = await res.json();
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-chart-line text-xs"></i> <span>Masuk ke Executive Dashboard</span>';
+                btn.innerHTML = '<i class="fa-solid fa-shield-halved text-xs"></i> <span>Masuk sebagai Pengawas PUPR</span>';
 
                 if (res.ok && data.status === "success") {
-                    tampilkanAlert("Autentikasi NIP Berhasil! Membuka Dashboard Petugas...", "success");
-                    setTimeout(() => { window.location.href = data.redirect || "/pengawas/dashboard"; }, 600);
+                    tampilkanAlert("Otorisasi Pengawas Sukses! Membuka workspace...", "success");
+                    setTimeout(() => {
+                        window.location.href = data.redirect || "/pengawas/dashboard";
+                    }, 600);
                 } else {
-                    tampilkanAlert(data.pesan || "NIP atau kata sandi petugas tidak cocok.");
+                    tampilkanAlert(data.pesan || "NIP atau Kata Sandi Pengawas salah.");
                 }
             } catch (err) {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fa-solid fa-chart-line text-xs"></i> <span>Masuk ke Executive Dashboard</span>';
-                tampilkanAlert("Gagal menghubungi server: " + err.message);
+                btn.innerHTML = '<i class="fa-solid fa-shield-halved text-xs"></i> <span>Masuk sebagai Pengawas PUPR</span>';
+                tampilkanAlert("Gagal terhubung ke server: " + err.message);
             }
         }
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab') || '{{ active_tab | default("warga") }}';
+            if (tab === 'pengawas' || tab === 'petugas') {
+                pilihRole('petugas');
+            } else if (tab === 'daftar') {
+                pilihRole('warga');
+                gantiSubWarga('daftar');
+            } else if (tab === 'tamu') {
+                pilihRole('warga');
+                gantiSubWarga('tamu');
+            } else {
+                pilihRole('warga');
+            }
+        });
     </script>
 </body>
 </html>

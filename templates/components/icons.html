@@ -1,0 +1,164 @@
+{# templates/components/icons.html - Jinja2 SVG Macros (DESIGN.md Section 6 & Master Prompt) #}
+
+{% macro traffic_cone(cls="w-10 h-10") %}
+<svg data-icon="cone" viewBox="0 0 120 160" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Kerucut lalu lintas">
+  <g class="cone-body">
+    <rect x="8" y="136" width="104" height="16" rx="4" fill="var(--color-ink)"/>
+    <path d="M60 10 L100 136 H20 Z" fill="var(--color-primary)"/>
+    <path d="M49 50 H71 L77 72 H43 Z" fill="var(--color-paper)"/>
+    <path d="M36 92 H84 L90 114 H30 Z" fill="var(--color-paper)"/>
+    <path d="M58 20 L40 130 M66 22 L56 128" stroke="var(--color-secondary)" stroke-width="3"/>
+  </g>
+</svg>
+{% endmacro %}
+
+{% macro road_barrier(cls="w-12 h-12") %}
+<svg data-icon="barrier" viewBox="0 0 160 120" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Pagar pembatas jalan">
+  <!-- Kaki Barikade -->
+  <line x1="24" y1="30" x2="16" y2="114"/>
+  <line x1="36" y1="114" x2="16" y2="114"/>
+  <line x1="136" y1="30" x2="144" y2="114"/>
+  <line x1="124" y1="114" x2="144" y2="114"/>
+  <!-- Papan Atas dengan Garis Hazard -->
+  <rect x="10" y="30" width="140" height="28" rx="4" fill="var(--color-paper)"/>
+  <path d="M26 30 L10 46 M50 30 L22 58 M74 30 L46 58 M98 30 L70 58 M122 30 L94 58 M146 30 L118 58 M150 46 L138 58" stroke="var(--color-primary)" stroke-width="6"/>
+  <!-- Papan Bawah -->
+  <rect x="10" y="66" width="140" height="20" rx="4" fill="var(--color-paper)"/>
+  <path d="M30 66 L10 86 M54 66 L34 86 M78 66 L58 86 M102 66 L82 86 M126 66 L106 86 M150 66 L130 86" stroke="var(--color-primary)" stroke-width="6"/>
+</svg>
+{% endmacro %}
+
+{% macro warning_sign(cls="w-10 h-10") %}
+<svg data-icon="sign" viewBox="0 0 120 120" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Rambu peringatan">
+  <polygon points="60,10 112,104 8,104" fill="var(--color-secondary)"/>
+  <polygon points="60,26 98,96 22,96" fill="var(--color-paper)"/>
+  <line x1="60" y1="46" x2="60" y2="74" stroke="var(--color-ink)" stroke-width="6"/>
+  <circle cx="60" cy="85" r="3.5" fill="var(--color-ink)"/>
+</svg>
+{% endmacro %}
+
+{% macro blinking_lamp(cls="w-6 h-6") %}
+<svg data-icon="lamp" viewBox="0 0 80 80" class="{{ cls }} lamp-blink" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Lampu kedip peringatan">
+  <rect x="24" y="44" width="32" height="26" rx="4" fill="var(--color-ink)"/>
+  <circle cx="40" cy="30" r="20" fill="var(--color-secondary)"/>
+  <circle cx="40" cy="30" r="10" fill="var(--color-primary)"/>
+  <line x1="40" y1="4" x2="40" y2="10"/>
+  <line x1="16" y1="16" x2="22" y2="20"/>
+  <line x1="64" y1="16" x2="58" y2="20"/>
+</svg>
+{% endmacro %}
+
+{% macro camera_flash(cls="w-10 h-10") %}
+<svg data-icon="camera" viewBox="0 0 120 100" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Kamera foto jalan">
+  <!-- Body Kamera -->
+  <rect x="14" y="28" width="92" height="60" rx="10" fill="var(--color-paper)"/>
+  <path d="M42 28 L48 16 H72 L78 28 Z" fill="var(--color-ink)"/>
+  <circle cx="60" cy="58" r="18" fill="var(--color-primary)"/>
+  <circle cx="60" cy="58" r="8" fill="var(--color-ink)"/>
+  <circle cx="28" cy="40" r="3" fill="var(--color-secondary)"/>
+  <!-- Kilatan Cahaya Flash Lembut -->
+  <path class="camera-flash-beam" d="M86 20 L98 8 M94 24 L110 20 M96 32 L112 38" stroke="var(--color-secondary)" stroke-width="3"/>
+</svg>
+{% endmacro %}
+
+{% macro map_pin(cls="w-8 h-8") %}
+<svg data-icon="pin" viewBox="0 0 80 100" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Pin lokasi peta">
+  <path d="M40 92 C40 92 70 56 70 34 C70 17.43 56.57 4 40 4 C23.43 4 10 17.43 10 34 C10 56 40 92 40 92 Z" fill="var(--color-primary)"/>
+  <circle cx="40" cy="34" r="12" fill="var(--color-paper)"/>
+  <circle cx="40" cy="34" r="5" fill="var(--color-ink)"/>
+</svg>
+{% endmacro %}
+
+{% macro pothole(cls="w-12 h-12") %}
+<svg data-icon="pothole" viewBox="0 0 140 90" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Lubang jalan aspal">
+  <!-- Lubang Aspal Kedalaman -->
+  <ellipse cx="70" cy="52" rx="56" ry="24" fill="var(--color-ink)"/>
+  <ellipse cx="68" cy="50" rx="44" ry="17" fill="var(--color-shadow)"/>
+  <path d="M34 50 Q70 68 106 50" stroke="var(--color-paper)" stroke-width="2"/>
+  <!-- Retakan di sekeliling lubang -->
+  <path d="M14 52 L26 48 L22 42" stroke="var(--color-ink)" stroke-width="3"/>
+  <path d="M126 52 L114 46 L118 40" stroke="var(--color-ink)" stroke-width="3"/>
+  <path d="M70 28 L66 18 M70 28 L78 16" stroke="var(--color-ink)" stroke-width="2.5"/>
+</svg>
+{% endmacro %}
+
+{% macro road_crack(cls="w-full h-8") %}
+<svg data-crack="crack" viewBox="0 0 600 50" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Retakan aspal jalan">
+  <path d="M0 25 L80 25 L120 15 L160 35 L220 20 L270 38 L330 18 L380 32 L440 22 L490 35 L540 25 L600 25" />
+</svg>
+{% endmacro %}
+
+{% macro wrench(cls="w-6 h-6") %}
+<svg data-icon="wrench" viewBox="0 0 80 80" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Kunci pas perbaikan">
+  <path d="M64 24 C64 32 58 38 50 40 L26 64 C23 67 17 67 14 64 C11 61 11 55 14 52 L38 28 C40 20 46 14 54 14 C57 14 60 15 62 17 L52 27 L51 31 L55 35 L59 34 L69 24 C71 26 72 29 72 32 Z" fill="var(--color-secondary)"/>
+</svg>
+{% endmacro %}
+
+{% macro road_roller(cls="w-16 h-12") %}
+<svg data-icon="roller" viewBox="0 0 160 100" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Alat berat pengaspal jalan">
+  <!-- Roda Drum Silinder Depan -->
+  <circle cx="40" cy="62" r="28" fill="var(--color-ink)"/>
+  <circle cx="40" cy="62" r="14" fill="var(--color-paper)"/>
+  <!-- Bodi Alat Berat -->
+  <rect x="68" y="38" width="70" height="36" rx="6" fill="var(--color-primary)"/>
+  <polygon points="68,38 90,14 126,14 138,38" fill="var(--color-paper)"/>
+  <!-- Roda Karet Belakang -->
+  <circle cx="124" cy="68" r="22" fill="var(--color-ink)"/>
+  <circle cx="124" cy="68" r="10" fill="var(--color-secondary)"/>
+  <!-- Knalpot -->
+  <line x1="110" y1="14" x2="110" y2="4" stroke="var(--color-ink)" stroke-width="4"/>
+</svg>
+{% endmacro %}
+
+{% macro checkmark(cls="w-6 h-6") %}
+<svg data-icon="check" viewBox="0 0 80 80" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Centang selesai">
+  <circle cx="40" cy="40" r="32" fill="var(--color-paper)"/>
+  <polyline points="24,40 35,51 56,29" stroke="var(--color-ink)" stroke-width="5"/>
+</svg>
+{% endmacro %}
+
+{% macro cross_mark(cls="w-6 h-6") %}
+<svg data-icon="cross" viewBox="0 0 80 80" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Tanda silang ditolak">
+  <circle cx="40" cy="40" r="32" fill="var(--color-paper)"/>
+  <line x1="26" y1="26" x2="54" y2="54" stroke="var(--color-ink)" stroke-width="5"/>
+  <line x1="54" y1="26" x2="26" y2="54" stroke="var(--color-ink)" stroke-width="5"/>
+</svg>
+{% endmacro %}
+
+{% macro road_closed_sign(cls="w-14 h-14") %}
+<svg data-icon="closed-sign" viewBox="0 0 140 100" class="{{ cls }}" fill="none"
+     stroke="var(--color-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Rambu status jalan">
+  <!-- Tiang Penyangga -->
+  <line x1="30" y1="40" x2="20" y2="95"/>
+  <line x1="110" y1="40" x2="120" y2="95"/>
+  <!-- Papan Rambu -->
+  <rect x="14" y="16" width="112" height="46" rx="6" fill="var(--color-paper)"/>
+  <rect x="20" y="22" width="100" height="34" rx="4" fill="var(--color-primary)"/>
+  <text x="70" y="44" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="900" font-size="14" fill="var(--color-ink)">JALAN TERBUKA</text>
+</svg>
+{% endmacro %}

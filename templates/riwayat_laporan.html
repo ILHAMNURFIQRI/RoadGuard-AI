@@ -1,3 +1,4 @@
+{% from "components/icons.html" import traffic_cone, blinking_lamp, wrench, checkmark, cross_mark, map_pin %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,37 +9,59 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
+    <!-- Google Fonts: Caveat Brush & Nunito -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gradient-bg {
-            background: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, rgba(243, 244, 246, 0.6) 90%);
-        }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between gradient-bg">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand+SC&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Hand-Drawn Sketch CSS -->
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_2">
 
-    <!-- NAVBAR -->
-    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "var(--color-primary)",
+                        secondary: "var(--color-secondary)",
+                        ink: "var(--color-ink)",
+                        shadow: "var(--color-shadow)",
+                        paper: "var(--color-paper)",
+                    },
+                    fontFamily: {
+                        display: "var(--font-display)",
+                        body: "var(--font-body)",
+                    },
+                    boxShadow: {
+                        sketch: "var(--shadow-sketch)",
+                    },
+                    borderRadius: {
+                        sketch: "var(--radius)",
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-ink min-h-screen flex flex-col justify-between">
+
+    <!-- NAVBAR SKETSA -->
+    <header class="bg-paper border-b-[3px] border-ink sticky top-0 z-50 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
-                    <i class="fa-solid fa-road text-xl"></i>
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] group-hover:-translate-y-0.5 transition">
+                    {{ traffic_cone("w-7 h-7") }}
                 </div>
                 <div>
-                    <span class="font-extrabold text-xl tracking-tight text-slate-900">Road<span class="text-blue-600">Guard</span></span>
-                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">Pelacakan Tiket</span>
+                    <span class="font-display text-2xl tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
+                    <span class="ml-2 px-2.5 py-0.5 text-xs font-bold bg-secondary text-ink border-[2px] border-ink rounded-full">Pelacakan Tiket</span>
                 </div>
             </a>
-            <div class="flex items-center gap-4 text-xs sm:text-sm font-semibold">
-                <a href="/lapor" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5">
+            <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-bold">
+                <a href="/lapor" class="btn-sketch btn-sketch-sm">
                     <i class="fa-solid fa-plus text-xs"></i>
                     <span>Lapor Baru</span>
                 </a>
-                <a href="/" class="text-slate-600 hover:text-blue-600 transition flex items-center gap-1.5 border-l border-slate-200 pl-4">
+                <a href="/" class="text-ink hover:text-primary transition flex items-center gap-1.5 border-l-[2px] border-ink pl-4">
                     <i class="fa-solid fa-home"></i>
                     <span>Beranda</span>
                 </a>
@@ -51,12 +74,12 @@
         
         <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Riwayat Tiket Laporan Saya</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                <h1 class="text-3xl sm:text-4xl font-display font-bold text-ink tracking-tight">Riwayat Tiket Laporan Saya</h1>
+                <p class="text-xs sm:text-sm text-shadow mt-1 font-bold">
                     Pantau tahapan verifikasi audit hingga eksekusi penambalan fisik oleh dinas terkait secara transparan.
                 </p>
             </div>
-            <a href="/lapor" class="py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center gap-2">
+            <a href="/lapor" class="btn-sketch text-xs">
                 <i class="fa-solid fa-camera"></i>
                 <span>Laporkan Kerusakan Baru</span>
             </a>
@@ -65,82 +88,86 @@
         {% if tiket_list %}
             <div class="space-y-6">
                 {% for t in tiket_list %}
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm transition hover:shadow-md">
+                <div class="card-sketch p-6 sm:p-7 relative overflow-hidden">
+                    <!-- Garis Hazard di Bagian Atas Kartu -->
+                    <div class="h-2 road-hazard-stripe border-b-[3px] border-ink -mx-6 sm:-mx-7 -mt-6 sm:-mt-7 mb-5"></div>
                     
                     <!-- HEADER TIKET -->
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-5 border-b border-slate-100">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pb-5 border-b-[2px] border-ink">
                         <div class="flex items-center gap-3">
-                            <span class="text-lg font-black font-mono text-blue-600">{{ t.kode_tiket }}</span>
-                            <span class="text-xs text-slate-400 font-medium">Diajukan: {{ t.waktu_lapor }}</span>
+                            <span class="text-xl font-black font-mono text-ink bg-paper px-3 py-1 rounded-sketch border-[2px] border-ink shadow-[2px_2px_0_var(--color-ink)]">
+                                {{ t.kode_tiket }}
+                            </span>
+                            <span class="text-xs text-shadow font-bold">Diajukan: {{ t.waktu_lapor }}</span>
                         </div>
                         
-                        <!-- BADGE STATUS -->
+                        <!-- BADGE STATUS SESUAI DESIGN.md SECTION 4.6 -->
                         <div>
                             {% if t.status == 'MENUNGGU_VERIFIKASI' %}
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-clock"></i>
+                                <span class="badge-sketch bg-paper border-[3px] border-dashed border-ink text-ink">
+                                    {{ blinking_lamp("w-3.5 h-3.5") }}
                                     <span>Menunggu Verifikasi</span>
                                 </span>
                             {% elif t.status == 'DISETUJUI' %}
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-check"></i>
+                                <span class="badge-sketch bg-secondary text-ink border-[3px] border-ink">
+                                    {{ checkmark("w-3.5 h-3.5") }}
                                     <span>Laporan Disetujui</span>
                                 </span>
                             {% elif t.status == 'SEDANG_DIKERJAKAN' %}
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 flex items-center gap-1.5 animate-pulse">
-                                    <i class="fa-solid fa-person-digging"></i>
+                                <span class="badge-sketch bg-primary text-ink border-[3px] border-ink">
+                                    {{ wrench("w-3.5 h-3.5") }}
                                     <span>Sedang Dikerjakan</span>
                                 </span>
                             {% elif t.status == 'SELESAI' %}
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-check-double"></i>
-                                    <span>Perbaikan Selesai</span>
+                                <span class="badge-sketch bg-ink text-paper border-[3px] border-ink">
+                                    <i class="fa-solid fa-check-double text-secondary"></i>
+                                    <span class="text-paper">Perbaikan Selesai</span>
                                 </span>
                             {% else %}
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-ban"></i>
+                                <span class="badge-sketch bg-paper text-shadow border-[3px] border-shadow">
+                                    {{ cross_mark("w-3.5 h-3.5") }}
                                     <span>Laporan Ditolak</span>
                                 </span>
                             {% endif %}
                         </div>
                     </div>
 
-                    <!-- 4-STAGE TIMELINE TRACKER -->
-                    <div class="py-6 border-b border-slate-100">
+                    <!-- 4-STAGE TIMELINE TRACKER (DESIGN.md SECTION 9.4) -->
+                    <div class="py-6 border-b-[2px] border-ink">
                         <div class="flex items-center justify-between relative max-w-2xl mx-auto px-4">
                             <!-- Background line -->
-                            <div class="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-1 bg-slate-100 -z-0"></div>
+                            <div class="absolute left-10 right-10 top-1/2 -translate-y-1/2 h-1.5 bg-ink/20 -z-0"></div>
                             
                             <!-- Stage 1: Menunggu Verifikasi -->
                             <div class="flex flex-col items-center relative z-10 text-center">
-                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shadow">
-                                    <i class="fa-solid fa-clipboard-check"></i>
+                                <div class="w-10 h-10 rounded-sketch bg-primary text-ink border-[2px] border-ink flex items-center justify-center text-xs font-bold shadow-[2px_2px_0_var(--color-ink)]">
+                                    <i class="fa-solid fa-clipboard-check text-sm"></i>
                                 </div>
-                                <span class="text-[11px] font-bold text-slate-800 mt-1.5">Laporan Masuk</span>
+                                <span class="text-xs font-bold text-ink mt-1.5">Laporan Masuk</span>
                             </div>
 
                             <!-- Stage 2: Disetujui -->
                             <div class="flex flex-col items-center relative z-10 text-center">
-                                <div class="w-8 h-8 rounded-full {% if t.status in ['DISETUJUI', 'SEDANG_DIKERJAKAN', 'SELESAI'] %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-400{% endif %} flex items-center justify-center text-xs font-bold shadow-sm">
-                                    <i class="fa-solid fa-thumbs-up"></i>
+                                <div class="w-10 h-10 rounded-sketch {% if t.status in ['DISETUJUI', 'SEDANG_DIKERJAKAN', 'SELESAI'] %}bg-secondary text-ink{% else %}bg-paper text-shadow border-[2px] border-ink{% endif %} border-[2px] border-ink flex items-center justify-center text-xs font-bold shadow-[2px_2px_0_var(--color-ink)]">
+                                    <i class="fa-solid fa-thumbs-up text-sm"></i>
                                 </div>
-                                <span class="text-[11px] font-bold {% if t.status in ['DISETUJUI', 'SEDANG_DIKERJAKAN', 'SELESAI'] %}text-slate-800{% else %}text-slate-400{% endif %} mt-1.5">Disetujui Dinas</span>
+                                <span class="text-xs font-bold {% if t.status in ['DISETUJUI', 'SEDANG_DIKERJAKAN', 'SELESAI'] %}text-ink{% else %}text-shadow{% endif %} mt-1.5">Disetujui Dinas</span>
                             </div>
 
                             <!-- Stage 3: Sedang Dikerjakan -->
                             <div class="flex flex-col items-center relative z-10 text-center">
-                                <div class="w-8 h-8 rounded-full {% if t.status in ['SEDANG_DIKERJAKAN', 'SELESAI'] %}bg-blue-600 text-white{% else %}bg-slate-200 text-slate-400{% endif %} flex items-center justify-center text-xs font-bold shadow-sm">
-                                    <i class="fa-solid fa-person-digging"></i>
+                                <div class="w-10 h-10 rounded-sketch {% if t.status in ['SEDANG_DIKERJAKAN', 'SELESAI'] %}bg-primary text-ink shadow-[2px_2px_0_var(--color-ink)]{% else %}bg-paper text-shadow border-[2px] border-ink{% endif %} border-[2px] border-ink flex items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-person-digging text-sm"></i>
                                 </div>
-                                <span class="text-[11px] font-bold {% if t.status in ['SEDANG_DIKERJAKAN', 'SELESAI'] %}text-slate-800{% else %}text-slate-400{% endif %} mt-1.5">Pengerjaan Fisik</span>
+                                <span class="text-xs font-bold {% if t.status in ['SEDANG_DIKERJAKAN', 'SELESAI'] %}text-ink{% else %}text-shadow{% endif %} mt-1.5">Pengerjaan Fisik</span>
                             </div>
 
                             <!-- Stage 4: Selesai -->
                             <div class="flex flex-col items-center relative z-10 text-center">
-                                <div class="w-8 h-8 rounded-full {% if t.status == 'SELESAI' %}bg-emerald-600 text-white{% else %}bg-slate-200 text-slate-400{% endif %} flex items-center justify-center text-xs font-bold shadow-sm">
-                                    <i class="fa-solid fa-check"></i>
+                                <div class="w-10 h-10 rounded-sketch {% if t.status == 'SELESAI' %}bg-ink text-paper shadow-[2px_2px_0_var(--color-ink)]{% else %}bg-paper text-shadow border-[2px] border-ink{% endif %} border-[2px] border-ink flex items-center justify-center text-xs font-bold">
+                                    <i class="fa-solid fa-check text-sm {% if t.status == 'SELESAI' %}text-secondary{% endif %}"></i>
                                 </div>
-                                <span class="text-[11px] font-bold {% if t.status == 'SELESAI' %}text-emerald-700{% else %}text-slate-400{% endif %} mt-1.5">Tuntas</span>
+                                <span class="text-xs font-bold {% if t.status == 'SELESAI' %}text-ink font-black{% else %}text-shadow{% endif %} mt-1.5">Tuntas</span>
                             </div>
                         </div>
                     </div>
@@ -151,13 +178,13 @@
                         <!-- Visual Evidence (Before vs After) -->
                         <div class="md:col-span-5 space-y-3">
                             <div>
-                                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                                <span class="text-xs font-bold text-shadow uppercase tracking-wider block mb-1">
                                     Bukti Lapor (Sebelum Penanganan)
                                 </span>
-                                <div class="relative rounded-2xl overflow-hidden border border-slate-200 shadow-inner group">
+                                <div class="relative rounded-sketch overflow-hidden border-[3px] border-ink shadow-sketch group">
                                     <img src="{{ t.foto_kerusakan }}" alt="Bukti Sebelum" class="w-full h-44 object-cover">
-                                    <div class="absolute bottom-2 left-2 px-2.5 py-1 bg-black/70 backdrop-blur-sm rounded-lg text-white text-[11px] font-semibold flex items-center gap-1.5">
-                                        <i class="fa-solid fa-robot text-blue-400"></i>
+                                    <div class="absolute bottom-2 left-2 px-2.5 py-1 bg-paper/95 rounded-sketch text-ink text-xs font-bold flex items-center gap-1.5 border-[2px] border-ink shadow">
+                                        <i class="fa-solid fa-robot text-primary"></i>
                                         <span>{{ t.prediksi_ai }} ({{ t.confidence_ai }}%)</span>
                                     </div>
                                 </div>
@@ -165,13 +192,13 @@
 
                             {% if t.status == 'SELESAI' and t.foto_perbaikan %}
                             <div>
-                                <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block mb-1">
+                                <span class="text-xs font-bold text-ink uppercase tracking-wider block mb-1">
                                     Bukti Penanganan (Setelah Perbaikan)
                                 </span>
-                                <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-400 shadow-md">
+                                <div class="relative rounded-sketch overflow-hidden border-[3px] border-ink shadow-sketch">
                                     <img src="{{ t.foto_perbaikan }}" alt="Bukti Sesudah" class="w-full h-44 object-cover">
-                                    <div class="absolute bottom-2 left-2 px-2.5 py-1 bg-emerald-900/80 backdrop-blur-sm rounded-lg text-white text-[11px] font-semibold flex items-center gap-1.5">
-                                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                                    <div class="absolute bottom-2 left-2 px-2.5 py-1 bg-paper/95 rounded-sketch text-ink text-xs font-bold flex items-center gap-1.5 border-[2px] border-ink shadow">
+                                        <i class="fa-solid fa-circle-check text-primary"></i>
                                         <span>Aspal Hotmix Ditambal</span>
                                     </div>
                                 </div>
@@ -181,41 +208,41 @@
 
                         <!-- Metadata Lokasi & Catatan -->
                         <div class="md:col-span-7 space-y-3 text-xs sm:text-sm">
-                            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                            <div class="p-4 bg-paper rounded-sketch border-[2px] border-ink shadow-[2px_2px_0_var(--color-ink)] space-y-2.5">
                                 <div>
-                                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Alamat / Titik Lokasi</span>
-                                    <p class="font-bold text-slate-800 text-xs sm:text-sm mt-0.5 leading-relaxed">{{ t.alamat_lokasi }}</p>
-                                    <a href="https://www.google.com/maps?q={{ t.latitude }},{{ t.longitude }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-mono text-blue-600 hover:underline mt-1">
+                                    <span class="text-xs font-bold text-shadow uppercase tracking-wider block font-mono">Alamat / Titik Lokasi</span>
+                                    <p class="font-extrabold text-ink text-xs sm:text-sm mt-0.5 leading-relaxed">{{ t.alamat_lokasi }}</p>
+                                    <a href="https://www.google.com/maps?q={{ t.latitude }},{{ t.longitude }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-mono font-bold text-primary hover:underline mt-1">
                                         <i class="fa-solid fa-location-dot"></i>
                                         <span>Koordinat: {{ "%.5f"|format(t.latitude) }}, {{ "%.5f"|format(t.longitude) }}</span>
                                     </a>
                                 </div>
 
                                 {% if t.catatan_warga %}
-                                <div class="pt-2 border-t border-slate-200">
-                                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Catatan Pelapor</span>
-                                    <p class="italic text-slate-600 text-xs mt-0.5">{{ t.catatan_warga }}</p>
+                                <div class="pt-2 border-t-[2px] border-ink/20">
+                                    <span class="text-xs font-bold text-shadow uppercase tracking-wider block">Catatan Pelapor</span>
+                                    <p class="italic text-ink text-xs mt-0.5 font-bold">{{ t.catatan_warga }}</p>
                                 </div>
                                 {% endif %}
 
                                 {% if t.severity %}
-                                <div class="pt-2 border-t border-slate-200 flex items-center gap-2">
-                                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tingkat Urgensi:</span>
-                                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">{{ t.severity }}</span>
+                                <div class="pt-2 border-t-[2px] border-ink/20 flex items-center gap-2">
+                                    <span class="text-xs font-bold text-shadow uppercase tracking-wider">Tingkat Urgensi:</span>
+                                    <span class="badge-sketch bg-secondary text-ink text-xs font-mono py-0.5">{{ t.severity }}</span>
                                 </div>
                                 {% endif %}
 
                                 {% if t.status == 'SELESAI' and t.catatan_perbaikan %}
-                                <div class="pt-2 border-t border-slate-200 bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-200">
-                                    <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Laporan Penyelesaian Petugas PUPR</span>
-                                    <p class="text-xs text-emerald-900 mt-0.5 font-medium">{{ t.catatan_perbaikan }}</p>
+                                <div class="pt-2.5 border-t-[2px] border-ink/20 bg-paper p-3 rounded-sketch border-[2px] border-ink">
+                                    <span class="text-xs font-bold text-ink uppercase tracking-wider block">Laporan Penyelesaian Petugas PUPR</span>
+                                    <p class="text-xs text-ink mt-0.5 font-bold leading-relaxed">{{ t.catatan_perbaikan }}</p>
                                 </div>
                                 {% endif %}
                             </div>
 
-                            <div class="text-[11px] text-slate-400 flex items-center gap-1.5 px-1">
-                                <i class="fa-solid fa-shield-halved text-blue-500"></i>
-                                <span>Terverifikasi oleh Tim RoadGuard & Pengawas Bina Marga PUPR.</span>
+                            <div class="text-xs text-shadow flex items-center gap-1.5 px-1 font-bold">
+                                <i class="fa-solid fa-shield-halved text-primary"></i>
+                                <span>Terverifikasi resmi oleh Dinas Bina Marga PUPR & Sistem RoadGuard.</span>
                             </div>
                         </div>
 
@@ -226,15 +253,15 @@
             </div>
         {% else %}
             <!-- EMPTY STATE -->
-            <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-lg mx-auto">
-                <div class="w-16 h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-3xl mx-auto mb-4">
-                    <i class="fa-solid fa-folder-open"></i>
+            <div class="card-sketch p-12 text-center max-w-lg mx-auto">
+                <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink text-ink flex items-center justify-center text-3xl mx-auto mb-4 shadow-sketch">
+                    {{ traffic_cone("w-10 h-10") }}
                 </div>
-                <h3 class="text-base font-bold text-slate-800">Belum Ada Tiket Laporan</h3>
-                <p class="text-xs text-slate-500 mt-1 mb-6">
+                <h3 class="font-display font-bold text-2xl text-ink">Belum Ada Tiket Laporan</h3>
+                <p class="text-xs text-shadow mt-1 mb-6 leading-relaxed font-bold">
                     Anda belum mengirimkan laporan kerusakan jalan. Gunakan kamera ponsel atau unggah foto untuk membuat laporan baru.
                 </p>
-                <a href="/lapor" class="py-2.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition inline-flex items-center gap-2">
+                <a href="/lapor" class="btn-sketch text-xs">
                     <i class="fa-solid fa-camera"></i>
                     <span>Buat Laporan Sekarang</span>
                 </a>
@@ -244,7 +271,7 @@
     </main>
 
     <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-12">
+    <footer class="bg-paper border-t-[3px] border-ink py-4 text-center text-xs text-shadow font-bold mt-12">
         <p>&copy; 2026 RoadGuard - Sistem Klasifikasi & Pelaporan Kerusakan Jalan Berbasis AI</p>
     </footer>
 

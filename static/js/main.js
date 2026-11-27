@@ -67,8 +67,8 @@ let sedangMemproses = false;
 // ==============================================================================
 tabModeUnggah.addEventListener("click", () => {
     // Aktifkan tab Unggah
-    tabModeUnggah.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 transition flex items-center gap-2 cursor-pointer shadow-sm";
-    tabModeKamera.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer";
+    tabModeUnggah.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-sketch bg-primary text-ink border-[3px] border-ink shadow-[2px_2px_0_var(--color-ink)] transition flex items-center gap-2 cursor-pointer";
+    tabModeKamera.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-sketch bg-paper text-ink hover:bg-secondary/40 border-[3px] border-transparent transition flex items-center gap-2 cursor-pointer";
     
     kontenTabUnggah.classList.remove("hidden");
     kontenTabKamera.classList.add("hidden");
@@ -79,8 +79,8 @@ tabModeUnggah.addEventListener("click", () => {
 
 tabModeKamera.addEventListener("click", () => {
     // Aktifkan tab Kamera
-    tabModeKamera.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-blue-50 text-blue-700 border border-blue-200 transition flex items-center gap-2 cursor-pointer shadow-sm";
-    tabModeUnggah.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer";
+    tabModeKamera.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-sketch bg-primary text-ink border-[3px] border-ink shadow-[2px_2px_0_var(--color-ink)] transition flex items-center gap-2 cursor-pointer";
+    tabModeUnggah.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-sketch bg-paper text-ink hover:bg-secondary/40 border-[3px] border-transparent transition flex items-center gap-2 cursor-pointer";
     
     kontenTabKamera.classList.remove("hidden");
     kontenTabUnggah.classList.add("hidden");
@@ -93,7 +93,7 @@ tabModeKamera.addEventListener("click", () => {
     dropZone.addEventListener(eventName, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        dropZone.classList.add("border-blue-500", "bg-blue-50/50");
+        dropZone.classList.add("border-rg-amber", "bg-[#FAF3EA]/40");
     });
 });
 
@@ -101,7 +101,7 @@ tabModeKamera.addEventListener("click", () => {
     dropZone.addEventListener(eventName, (e) => {
         e.preventDefault();
         e.stopPropagation();
-        dropZone.classList.remove("border-blue-500", "bg-blue-50/50");
+        dropZone.classList.remove("border-rg-amber", "bg-[#FAF3EA]/40");
     });
 });
 
@@ -384,58 +384,58 @@ function tampilkanHasil(data) {
         confidenceBar.style.width = data.confidence + "%";
     }, 50);
 
-    // Styling Badge Sesuai Status
-    badgeStatusContainer.className = "rounded-2xl p-5 mb-5 flex items-center gap-4 border transition";
+    // Styling Badge Sesuai Status (DESIGN.md Hand-Drawn Sketch)
+    badgeStatusContainer.className = "rounded-sketch p-5 mb-5 flex items-center gap-4 border-[3px] border-ink shadow-sketch bg-paper transition";
     
     // Perbarui juga warna border overlay target pada kamera jika aktif
-    overlayTargetKamera.className = "absolute pointer-events-none rounded-xl transition-all duration-300 flex flex-col justify-between p-2";
+    overlayTargetKamera.className = "absolute pointer-events-none rounded-sketch transition-all duration-300 flex flex-col justify-between p-2";
 
     if (data.status === "rusak") {
-        badgeStatusContainer.classList.add("bg-rose-50", "border-rose-200", "text-rose-900");
-        iconStatus.className = "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm bg-rose-600 text-white";
+        badgeStatusContainer.classList.add("bg-paper");
+        iconStatus.className = "w-12 h-12 rounded-sketch border-[2px] border-ink flex items-center justify-center text-2xl shadow-[2px_2px_0_var(--color-ink)] bg-primary text-ink";
         iconStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
-        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-rose-600";
-        confidenceTeks.className = "font-mono text-base font-bold text-rose-600";
+        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-primary";
+        confidenceTeks.className = "font-mono text-base font-black text-primary";
         subStatusTeks.textContent = "Peringatan Kerusakan";
 
-        // Overlay Kamera Merah
-        overlayTargetKamera.classList.add("border-2", "border-rose-500", "shadow-[0_0_15px_rgba(244,63,94,0.4)]");
+        // Overlay Kamera Amber / Peringatan Bahaya
+        overlayTargetKamera.classList.add("border-[3px]", "border-primary", "shadow-[0_0_15px_rgba(217,119,36,0.4)]");
         if (labelTargetBox) {
-            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md flex items-center gap-1";
+            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-primary text-ink border-[2px] border-ink px-2 py-0.5 rounded-md flex items-center gap-1 shadow";
             labelTargetBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> JALAN RUSAK';
         }
         if (subTargetBox) subTargetBox.textContent = "Terdeteksi kerusakan pada permukaan jalan";
 
     } else if (data.status === "mulus") {
-        badgeStatusContainer.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
-        iconStatus.className = "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm bg-emerald-600 text-white";
-        iconStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
-        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-emerald-600";
-        confidenceTeks.className = "font-mono text-base font-bold text-emerald-600";
+        badgeStatusContainer.classList.add("bg-paper");
+        iconStatus.className = "w-12 h-12 rounded-sketch border-[2px] border-ink flex items-center justify-center text-2xl shadow-[2px_2px_0_var(--color-ink)] bg-secondary text-ink";
+        iconStatus.innerHTML = '<i class="fa-solid fa-circle-check text-ink"></i>';
+        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-secondary";
+        confidenceTeks.className = "font-mono text-base font-black text-ink";
         subStatusTeks.textContent = "Kondisi Permukaan Baik";
 
-        // Overlay Kamera Hijau
-        overlayTargetKamera.classList.add("border-2", "border-emerald-400", "shadow-[0_0_15px_rgba(52,211,153,0.4)]");
+        // Overlay Kamera Sekunder
+        overlayTargetKamera.classList.add("border-[3px]", "border-secondary", "shadow-[0_0_15px_rgba(234,163,64,0.4)]");
         if (labelTargetBox) {
-            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-md flex items-center gap-1";
+            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-secondary text-ink border-[2px] border-ink px-2 py-0.5 rounded-md flex items-center gap-1 shadow";
             labelTargetBox.innerHTML = '<i class="fa-solid fa-circle-check"></i> JALAN TIDAK RUSAK';
         }
         if (subTargetBox) subTargetBox.textContent = "Permukaan jalan mulus dan rata";
 
     } else {
-        // Bukan Permukaan Jalan / Tidak Mendeteksi Jalan (Termasuk Ragu)
-        badgeStatusContainer.classList.add("bg-amber-50", "border-amber-200", "text-amber-900");
-        iconStatus.className = "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm bg-amber-500 text-white";
-        iconStatus.innerHTML = '<i class="fa-solid fa-ban"></i>';
-        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-amber-500";
-        confidenceTeks.className = "font-mono text-base font-bold text-amber-600";
+        // Bukan Permukaan Jalan / Smart Gatekeeper
+        badgeStatusContainer.classList.add("bg-paper");
+        iconStatus.className = "w-12 h-12 rounded-sketch border-[2px] border-ink flex items-center justify-center text-2xl shadow-[2px_2px_0_var(--color-ink)] bg-paper text-ink";
+        iconStatus.innerHTML = '<i class="fa-solid fa-ban text-rose-600"></i>';
+        confidenceBar.className = "h-full rounded-full transition-all duration-700 ease-out bg-shadow";
+        confidenceTeks.className = "font-mono text-base font-bold text-shadow";
         confidenceTeks.textContent = "Non-Aspal";
         subStatusTeks.textContent = "Saringan Smart Gatekeeper";
 
-        // Overlay Kamera Oranye / Peringatan
-        overlayTargetKamera.classList.add("border-2", "border-amber-400", "shadow-[0_0_15px_rgba(251,191,36,0.4)]");
+        // Overlay Kamera Peringatan
+        overlayTargetKamera.classList.add("border-[3px]", "border-shadow", "shadow-[0_0_15px_rgba(69,70,75,0.4)]");
         if (labelTargetBox) {
-            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-amber-500 text-white px-2 py-0.5 rounded-md flex items-center gap-1";
+            labelTargetBox.className = "text-[10px] sm:text-xs font-mono font-bold bg-paper text-ink border-[2px] border-ink px-2 py-0.5 rounded-md flex items-center gap-1 shadow";
             labelTargetBox.innerHTML = '<i class="fa-solid fa-ban"></i> TIDAK MENDETEKSI JALAN';
         }
         if (subTargetBox) subTargetBox.textContent = "Arahkan kamera ke permukaan aspal jalan!";
