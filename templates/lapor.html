@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulir Pelaporan Kerusakan Jalan - RoadGuard AI</title>
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
     <!-- TailwindCSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -16,7 +17,7 @@
     <!-- Leaflet.js CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <!-- Hand-Drawn Sketch CSS -->
-    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_2">
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261128_2">
 
     <script>
         tailwind.config = {
@@ -53,8 +54,8 @@
     <header class="bg-paper border-b-[3px] border-ink sticky top-0 z-50 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <a href="/" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] group-hover:-translate-y-0.5 transition">
-                    {{ traffic_cone("w-7 h-7") }}
+                <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] group-hover:-translate-y-0.5 transition p-1">
+                    <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-full h-full object-contain">
                 </div>
                 <div>
                     <span class="font-display text-2xl tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Executive Workspace Pengawas - RoadGuard AI</title>
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
     
     <!-- Meta Theme -->
     <meta name="theme-color" content="#242426">
@@ -24,7 +25,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 
     <!-- Design Tokens & Hand-Drawn Sketch CSS -->
-    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_4">
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261128_2">
 
     <!-- Tailwind Config Sync dengan Tokens -->
     <script>
@@ -72,23 +73,23 @@
     <!-- ===================================================================== -->
     <!-- TOPBAR PENGAWAS (PUPR EXECUTIVE COMMAND BAR)                          -->
     <!-- ===================================================================== -->
-    <header class="bg-ink text-paper sticky top-0 z-40 border-b-[3px] border-ink shadow-md">
+    <header class="bg-paper/95 backdrop-blur-md text-ink sticky top-0 z-40 border-b-[3px] border-ink shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             
             <!-- Brand & Departemen -->
             <div class="flex items-center gap-3">
                 <a href="/" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-secondary)] group-hover:-translate-y-0.5 transition">
-                        {{ traffic_cone("w-8 h-8") }}
+                    <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[3px_3px_0_var(--color-ink)] group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0_var(--color-ink)] transition p-1">
+                        <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-display text-2xl sm:text-3xl tracking-wide text-paper">Road<span class="text-primary">Guard</span></span>
-                            <span class="px-2.5 py-0.5 text-xs font-black bg-secondary text-ink border-[2px] border-paper rounded-full font-mono">PUPR Workspace</span>
+                            <span class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
+                            <span class="px-2.5 py-0.5 text-xs font-black bg-secondary text-ink border-[2px] border-ink rounded-full font-mono">PUPR Workspace</span>
                         </div>
                         <div class="flex items-center gap-2 mt-0.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            <span class="text-[11px] sm:text-xs text-paper/80 font-bold">Pusat Triase & Penanganan Kerusakan Jalan</span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <span class="text-[11px] sm:text-xs text-shadow font-bold">Pusat Triase & Penanganan Kerusakan Jalan</span>
                         </div>
                     </div>
                 </a>
@@ -96,26 +97,26 @@
 
             <!-- Profil Petugas, Ekspor & Logout -->
             <div class="flex items-center gap-3 sm:gap-4">
-                <a href="/pengawas/ekspor-csv" class="btn-sketch btn-sketch-sm py-2 px-3 bg-secondary hover:bg-primary text-ink text-xs font-black flex items-center gap-1.5 shadow-[2px_2px_0_#000]" title="Unduh CSV Rekap Laporan Bulanan">
+                <a href="/pengawas/ekspor-csv" class="btn-sketch btn-sketch-sm py-2 px-3 bg-secondary hover:bg-primary text-ink text-xs font-black flex items-center gap-1.5 shadow-[2px_2px_0_var(--color-ink)]" title="Unduh CSV Rekap Laporan Bulanan">
                     <i class="fa-solid fa-file-csv text-sm"></i>
                     <span class="hidden md:inline">Ekspor CSV</span>
                 </a>
 
-                <a href="/" class="text-xs text-paper hover:text-secondary transition hidden lg:flex items-center gap-1.5 bg-shadow px-3 py-2 rounded-sketch border-[2px] border-paper/40 font-bold">
-                    <i class="fa-solid fa-earth-americas text-secondary"></i>
+                <a href="/" class="text-xs text-ink hover:text-primary transition hidden lg:flex items-center gap-1.5 bg-paper hover:bg-secondary/20 px-3 py-2 rounded-sketch border-[2px] border-ink shadow-[2px_2px_0_var(--color-ink)] font-bold">
+                    <i class="fa-solid fa-earth-americas text-primary"></i>
                     <span>Portal Publik</span>
                 </a>
                 
                 <!-- Info Petugas Aktif -->
-                <div class="flex items-center gap-3 border-l-[2px] border-paper/30 pl-3 sm:pl-4">
-                    <div class="w-10 h-10 rounded-sketch bg-primary text-ink border-[2px] border-paper flex items-center justify-center font-bold text-sm shadow-inner shrink-0">
+                <div class="flex items-center gap-3 border-l-[2px] border-ink/30 pl-3 sm:pl-4">
+                    <div class="w-10 h-10 rounded-sketch bg-primary text-ink border-[2px] border-ink flex items-center justify-center font-bold text-sm shadow-[2px_2px_0_var(--color-ink)] shrink-0">
                         <i class="fa-solid fa-user-shield text-ink"></i>
                     </div>
                     <div class="hidden sm:block text-left">
-                        <p class="text-xs font-black text-paper leading-tight">{{ petugas.petugas_nama }}</p>
-                        <p class="text-[11px] text-paper/70 font-mono font-bold mt-0.5">NIP: {{ petugas.petugas_nip }}</p>
+                        <p class="text-xs font-black text-ink leading-tight">{{ petugas.petugas_nama }}</p>
+                        <p class="text-[11px] text-shadow font-mono font-bold mt-0.5">NIP: {{ petugas.petugas_nip }}</p>
                     </div>
-                    <a href="/logout" class="ml-1 sm:ml-2 px-3 py-1.5 rounded-sketch bg-rose-600/30 hover:bg-rose-600 text-rose-200 hover:text-white border-[2px] border-rose-400 text-xs font-black transition flex items-center gap-1.5" title="Keluar">
+                    <a href="/logout" class="ml-1 sm:ml-2 px-3 py-1.5 rounded-sketch bg-rose-100 hover:bg-rose-600 text-rose-800 hover:text-white border-[2px] border-ink shadow-[2px_2px_0_var(--color-ink)] text-xs font-black transition flex items-center gap-1.5" title="Keluar">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         <span class="hidden md:inline">Keluar</span>
                     </a>

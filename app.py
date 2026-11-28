@@ -63,6 +63,12 @@ except Exception as e:
     print(f"ONNX Runtime tidak aktif, mencoba fallback ke PyTorch: {e}")
 
 # 2. Fallback ke PyTorch jika ONNX belum tersedia
+TRANSFORMASI = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+])
+
 if ORT_SESSION is None:
     try:
         MODEL_PYTORCH = buat_model_mobilenet_v2(jumlah_kelas=2, freeze_backbone=False)
@@ -129,9 +135,20 @@ def validasi_karakteristik_aspal(bgr_img, sumber="upload"):
     if tekstur_laplacian < 8.0:
         return False, f"Tekstur terlalu rata/halus (Variansi: {tekstur_laplacian:.1f}). Bukan permukaan jalan."
 
-    # 3. Cek Saturasi Warna (Aspal bernuansa netral/monokrom, tolak ruangan/kamar/pakaian warna-warni > 50)
-    if rata_saturasi > 50.0:
-        return False, f"Bukan warna aspal (Saturasi warna: {rata_saturasi:.1f} terlalu tinggi untuk aspal)."
+    # 3. Cek Saturasi Warna Adaptif
+    # Pada mode 'upload', foto jalan sering memuat langit biru, pepohonan hijau, genangan air, atau tone warna.
+    # Evaluasi difokuskan pada area jalan (bagian bawah-tengah) agar foto jalan outdoor tidak tertolak.
+    if sumber == "kamera":
+        if rata_saturasi > 85.0:
+            return False, f"Bukan warna aspal (Saturasi warna: {rata_saturasi:.1f} terlalu tinggi untuk aspal)."
+    else:
+        tinggi, lebar = sat.shape[:2]
+        sat_jalan = sat[int(0.45 * tinggi):, int(0.10 * lebar):int(0.90 * lebar)]
+        if sat_jalan.size > 0:
+            median_sat_jalan = float(np.median(sat_jalan))
+            rasio_netral = float(np.mean(sat_jalan < 110))
+            if rata_saturasi > 130.0 and (median_sat_jalan > 115.0 or rasio_netral < 0.20):
+                return False, f"Bukan warna aspal (Saturasi area jalan: {median_sat_jalan:.1f} terlalu mencolok untuk aspal)."
 
     # 4. Filter Khusus Mode Kamera Langsung (Mencegah Wajah / Ruangan Masuk)
     if sumber == "kamera":
@@ -167,6 +184,12 @@ def ekstrak_area_aspal_fokus(bgr_img):
 def beranda():
     """Halaman utama aplikasi web RoadGuard."""
     return render_template("index.html", user_session=dict(session))
+
+@app.route("/coba-ai")
+@app.route("/deteksi-ai")
+def halaman_coba_ai():
+    """Halaman khusus uji coba deteksi AI (Upload Gambar & Kamera Real-Time)."""
+    return render_template("coba_ai.html", user_session=dict(session))
 
 @app.route("/login")
 def halaman_login():
@@ -645,6 +668,11 @@ def proses_prediksi():
 
     except Exception as e:
         return jsonify({"status": "error", "pesan": f"Terjadi kesalahan pemrosesan: {str(e)}"}), 500
+
+@app.route("/favicon.ico")
+def sajikan_favicon():
+    """Menyajikan favicon website."""
+    return send_from_directory("static", "favicon.ico", mimetype="image/vnd.microsoft.icon")
 
 @app.route("/static/contoh/<path:filename>")
 def sajikan_sampel(filename):

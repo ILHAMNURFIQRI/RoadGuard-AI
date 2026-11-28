@@ -9,6 +9,7 @@
     <!-- Meta SEO & Theme -->
     <meta name="description" content="Sistem klasifikasi kerusakan jalan berbasis AI dan platform pelaporan kolaboratif warga serta Dinas PUPR.">
     <meta name="theme-color" content="#F9F7F2">
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
 
     <!-- TailwindCSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -22,7 +23,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand+SC&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
     <!-- Design Tokens & Sketch CSS -->
-    <link rel="stylesheet" href="/static/css/sketch.css?v=20261127_3">
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261128_2">
 
     <!-- Tailwind Config Sync dengan Tokens -->
     <script>
@@ -112,8 +113,8 @@
                 <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" stroke="var(--color-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
                     <rect id="splash-logo-path" x="10" y="10" width="80" height="80" rx="16" fill="var(--color-paper)"/>
                 </svg>
-                <div id="splash-cone" class="absolute inset-0 flex items-center justify-center">
-                    {{ traffic_cone("w-14 h-14") }}
+                <div id="splash-cone" class="absolute inset-0 flex items-center justify-center p-2">
+                    <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-16 h-16 object-contain">
                 </div>
             </div>
 
@@ -145,30 +146,30 @@
     <!-- 1. NAVBAR LANDING (Sticky, Hide on Scroll Down, Show on Scroll Up)     -->
     <!-- ===================================================================== -->
     <header id="landing-nav" class="fixed top-0 left-0 right-0 z-40 bg-paper/95 backdrop-blur-md border-b-[3px] border-ink transition-transform duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 lg:gap-8">
             
             <!-- Logo Hand-Drawn RoadGuard -->
-            <a href="/" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-primary rounded-sketch p-1">
-                <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[3px_3px_0_var(--color-ink)] group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0_var(--color-ink)] transition" data-cone-easteregg>
-                    {{ traffic_cone("w-8 h-8") }}
+            <a href="/" class="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-primary rounded-sketch p-1 shrink-0">
+                <div class="w-12 h-12 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[3px_3px_0_var(--color-ink)] group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0_var(--color-ink)] transition p-1" data-cone-easteregg>
+                    <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-full h-full object-contain">
                 </div>
-                <div>
+                <div class="flex items-center">
                     <span class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
-                    <span class="hidden md:inline-block ml-2 px-2 py-0.5 text-xs font-black bg-secondary text-ink border-[2px] border-ink rounded-full">AI MobileNetV2</span>
+                    <span class="hidden xl:inline-block ml-2.5 px-2 py-0.5 text-xs font-black bg-secondary text-ink border-[2px] border-ink rounded-full whitespace-nowrap">AI MobileNetV2</span>
                 </div>
             </a>
 
             <!-- Anchor Links (Desktop) -->
-            <nav class="hidden lg:flex items-center gap-8 text-sm font-bold text-ink">
-                <a href="#masalah" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Masalah</a>
-                <a href="#cara-kerja" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Cara Kerja</a>
-                <a href="#fitur" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Fitur</a>
-                <a href="#peran" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Untuk Siapa</a>
-                <a href="#coba-ai" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink">Coba AI</a>
+            <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-sm font-bold text-ink">
+                <a href="#masalah" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink whitespace-nowrap">Latar Belakang</a>
+                <a href="#cara-kerja" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink whitespace-nowrap">Alur Lapor</a>
+                <a href="#fitur" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink whitespace-nowrap">Keunggulan</a>
+                <a href="#peran" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink whitespace-nowrap">Akses Sistem</a>
+                <a href="/coba-ai" class="hover:text-primary transition py-1 border-b-2 border-transparent hover:border-ink whitespace-nowrap">Uji Kamera Sistem</a>
             </nav>
 
             <!-- Role-Aware Actions -->
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
                 {% if user_session and user_session.get('role') == 'pengawas' %}
                     <a href="/pengawas/dashboard" class="btn-sketch btn-sketch-sm bg-ink text-paper hover:bg-shadow">
                         <i class="fa-solid fa-chart-line text-secondary text-xs"></i>
@@ -211,8 +212,8 @@
     <div id="mobile-menu" class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm" aria-hidden="true">
         <div class="mobile-menu-panel bg-paper border-b-[4px] border-ink p-6 max-w-lg mx-auto mt-4 rounded-sketch shadow-sketch">
             <div class="flex items-center justify-between pb-4 border-b-[2px] border-ink">
-                <div class="flex items-center gap-2">
-                    {{ traffic_cone("w-7 h-7") }}
+                <div class="flex items-center gap-2.5">
+                    <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-8 h-8 object-contain">
                     <span class="font-display text-2xl font-bold">Menu Navigasi</span>
                 </div>
                 <button id="mobile-menu-close" type="button" class="w-9 h-9 rounded-sketch border-[2px] border-ink flex items-center justify-center text-ink hover:bg-secondary/40" aria-label="Tutup menu">
@@ -220,11 +221,11 @@
                 </button>
             </div>
             <nav class="flex flex-col gap-3 py-6 font-bold text-lg">
-                <a href="#masalah" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Masalah Jalan</a>
-                <a href="#cara-kerja" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Cara Kerja 4 Langkah</a>
-                <a href="#fitur" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Fitur Utama</a>
-                <a href="#peran" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Untuk Siapa</a>
-                <a href="#coba-ai" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Coba Deteksi AI Langsung</a>
+                <a href="#masalah" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Latar Belakang</a>
+                <a href="#cara-kerja" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Alur Lapor</a>
+                <a href="#fitur" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Keunggulan</a>
+                <a href="#peran" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Akses Sistem</a>
+                <a href="/coba-ai" class="p-2 hover:bg-secondary/20 rounded-sketch border-[2px] border-transparent hover:border-ink transition">Uji Kamera Sistem</a>
             </nav>
             <div class="pt-4 border-t-[2px] border-ink flex flex-col gap-3">
                 <a href="/login?tab=warga" class="btn-sketch text-center w-full bg-primary text-ink">
@@ -295,7 +296,7 @@
                             <i class="fa-solid fa-camera mr-2 text-ink"></i>
                             <span>Laporkan Jalan Rusak</span>
                         </a>
-                        <a href="#coba-ai" class="hero-cta-btn btn-sketch-outline btn-sketch-lg w-full sm:w-auto text-center">
+                        <a href="/coba-ai" class="hero-cta-btn btn-sketch-outline btn-sketch-lg w-full sm:w-auto text-center">
                             <i class="fa-solid fa-microchip mr-2 text-primary"></i>
                             <span>Coba Deteksi AI</span>
                         </a>
@@ -771,90 +772,7 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- 8. SECTION COBA AI (#coba-ai) - INTERAKTIF CLIENT TANPA DB        -->
-        <!-- ================================================================= -->
-        <section id="coba-ai" class="relative py-20 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper">
-            <div class="max-w-4xl mx-auto">
-
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-primary/20 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
-                        <i class="fa-solid fa-flask text-primary"></i>
-                        <span>Uji Coba Langsung</span>
-                    </div>
-                    <h2 class="text-3xl sm:text-5xl font-display font-black text-ink">
-                        Coba Deteksi AI Sekarang.
-                    </h2>
-                    <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
-                        Unggah foto jalan atau coba sampel yang tersedia. Mesin AI MobileNetV2 akan menganalisis kondisi aspal tanpa menyimpan ke database tiket.
-                    </p>
-                </div>
-
-                <div class="card-sketch p-6 sm:p-8">
-                    
-                    <!-- Drag & Drop Zone -->
-                    <div id="coba-ai-dropzone" class="border-[3px] border-dashed border-ink rounded-sketch p-8 text-center cursor-pointer hover:bg-secondary/15 transition flex flex-col items-center justify-center min-h-[220px]">
-                        <input id="coba-ai-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
-                        
-                        <div id="coba-ai-placeholder">
-                            <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0_var(--color-ink)]">
-                                {{ camera_flash("w-10 h-10") }}
-                            </div>
-                            <p class="font-display text-xl font-bold text-ink">Tarik & Lepas Foto Jalan ke Sini</p>
-                            <p class="text-xs text-shadow font-bold mt-1">atau klik untuk memilih berkas dari galeri (JPG/PNG)</p>
-                        </div>
-
-                        <!-- Preview Gambar -->
-                        <img id="coba-ai-preview" src="" alt="Pratinjau Citra Uji" class="hidden max-h-56 rounded-sketch border-[3px] border-ink shadow-sketch object-contain">
-                    </div>
-
-                    <!-- Tombol Sampel Cepat -->
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
-                        <span class="text-shadow">Atau coba sampel foto:</span>
-                        <div class="flex items-center gap-2">
-                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/uploads/demo_lubang.jpg">
-                                <i class="fa-solid fa-triangle-exclamation text-primary mr-1"></i> Sampel Jalan Rusak
-                            </button>
-                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/uploads/demo_mulus.jpg">
-                                <i class="fa-solid fa-road text-secondary mr-1"></i> Sampel Jalan Baik
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Tombol Eksekusi Prediksi -->
-                    <div class="mt-6 flex justify-center">
-                        <button id="coba-ai-btn-proses" type="button" disabled class="btn-sketch btn-sketch-lg bg-primary text-ink disabled:opacity-50 disabled:cursor-not-allowed">
-                            <i class="fa-solid fa-microchip mr-2"></i>
-                            <span>Analisis Citra dengan AI</span>
-                        </button>
-                    </div>
-
-                    <!-- Box Hasil Analisis -->
-                    <div id="coba-ai-status-box" class="hidden mt-8 pt-6 border-t-[3px] border-ink">
-                        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-sketch bg-paper border-[3px] border-ink shadow-sketch">
-                            <div>
-                                <div class="text-xs font-bold text-shadow uppercase tracking-wider">Hasil Klasifikasi MobileNetV2:</div>
-                                <div class="flex items-center gap-3 mt-1">
-                                    <span id="coba-ai-result-text" class="text-2xl font-display font-black text-ink">--</span>
-                                    <span id="coba-ai-badge" class="badge-sketch">--</span>
-                                </div>
-                            </div>
-                            <div class="w-full sm:w-48 text-right">
-                                <div class="text-xs font-bold text-shadow">Tingkat Keyakinan (Confidence):</div>
-                                <div class="text-xl font-mono font-bold text-ink mt-0.5" id="coba-ai-conf-val">0%</div>
-                                <div class="w-full h-3 bg-paper border-[2px] border-ink rounded-full overflow-hidden mt-1">
-                                    <div id="coba-ai-conf-bar" class="h-full bg-primary border-r-[2px] border-ink transition-all duration-500" style="width: 0%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ================================================================= -->
-        <!-- 9. SECTION CTA AKHIR (#cta) - ROAD SIGN METAPHOR                  -->
+        <!-- 8. SECTION CTA AKHIR (#cta) - ROAD SIGN METAPHOR                  -->
         <!-- ================================================================= -->
         <section id="cta" class="relative py-24 px-4 sm:px-6 lg:px-12 border-t-[3px] border-ink bg-paper overflow-hidden text-center">
             <div class="max-w-4xl mx-auto flex flex-col items-center">
@@ -901,8 +819,8 @@
                 
                 <div class="md:col-span-5 flex flex-col items-start">
                     <a href="/" class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[2px_2px_0_var(--color-ink)]" data-cone-easteregg>
-                            {{ traffic_cone("w-6 h-6") }}
+                        <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center shadow-[2px_2px_0_var(--color-ink)] p-1" data-cone-easteregg>
+                            <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-full h-full object-contain">
                         </div>
                         <span class="font-display text-2xl font-black text-ink">Road<span class="text-primary">Guard</span></span>
                     </a>
@@ -937,6 +855,6 @@
     <script src="/static/vendor/gsap.min.js"></script>
     <script src="/static/vendor/ScrollTrigger.min.js"></script>
     <script src="/static/vendor/lenis.min.js"></script>
-    <script src="/static/js/landing.js?v=20261127_3"></script>
+    <script src="/static/js/landing.js?v=20261128_1"></script>
 </body>
 </html>

@@ -1,0 +1,268 @@
+{% from "components/icons.html" import camera_flash %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coba Deteksi AI - RoadGuard AI</title>
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
+    <!-- TailwindCSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Caveat Brush & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Patrick+Hand+SC&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Hand-Drawn Sketch CSS -->
+    <link rel="stylesheet" href="/static/css/sketch.css?v=20261128_2">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "var(--color-primary)",
+                        secondary: "var(--color-secondary)",
+                        ink: "var(--color-ink)",
+                        shadow: "var(--color-shadow)",
+                        paper: "var(--color-paper)",
+                    },
+                    fontFamily: {
+                        display: "var(--font-display)",
+                        body: "var(--font-body)",
+                    },
+                    boxShadow: {
+                        sketch: "var(--shadow-sketch)",
+                    },
+                    borderRadius: {
+                        sketch: "var(--radius)",
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-ink min-h-screen flex flex-col justify-between bg-paper">
+
+    <!-- NAVBAR SKETSA -->
+    <header class="bg-paper border-b-[3px] border-ink sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center text-ink shadow-[2px_2px_0_var(--color-ink)] group-hover:-translate-y-0.5 transition p-1">
+                    <img src="/static/img/logo.png" alt="RoadGuard Logo" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <span class="font-display text-2xl tracking-wide text-ink">Road<span class="text-primary">Guard</span></span>
+                    <span class="ml-2 px-2.5 py-0.5 text-xs font-bold bg-secondary text-ink border-[2px] border-ink rounded-full">Lab Deteksi AI</span>
+                </div>
+            </a>
+            <div class="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-bold">
+                <a href="/lapor" class="btn-sketch btn-sketch-sm hidden sm:inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-camera text-xs"></i>
+                    <span>Buat Laporan</span>
+                </a>
+                <a href="/" class="text-ink hover:text-primary transition flex items-center gap-1.5 border-l-[2px] border-ink pl-4">
+                    <i class="fa-solid fa-home"></i>
+                    <span>Beranda</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA COBA DETEKSI AI -->
+    <main class="flex-grow py-12 px-4 sm:px-6 lg:px-12">
+        <div class="max-w-4xl mx-auto">
+
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-sketch border-[2px] border-ink bg-primary/20 text-xs font-bold mb-3 shadow-[2px_2px_0_var(--color-ink)]">
+                    <i class="fa-solid fa-flask text-primary"></i>
+                    <span>Uji Coba Langsung</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-display font-black text-ink">
+                    Coba Deteksi AI Sekarang.
+                </h1>
+                <p class="mt-2 text-sm sm:text-base font-bold text-shadow">
+                    Unggah foto jalan atau aktifkan kamera real-time. Mesin AI MobileNetV2 ONNX akan menganalisis kondisi aspal secara instan tanpa menyimpan ke database tiket.
+                </p>
+            </div>
+
+            <div class="card-sketch p-6 sm:p-8">
+
+                <!-- Tab Switcher: Unggah Gambar vs Kamera Real-Time -->
+                <div class="flex p-1.5 bg-paper rounded-sketch border-[3px] border-ink shadow-[2px_2px_0_var(--color-ink)] mb-6 gap-2">
+                    <button id="tab-btn-upload" type="button" class="flex-1 py-2.5 px-4 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer bg-ink text-paper border-[2px] border-ink shadow-sm">
+                        <i class="fa-solid fa-cloud-arrow-up text-secondary"></i>
+                        <span>Unggah Gambar</span>
+                    </button>
+                    <button id="tab-btn-kamera" type="button" class="flex-1 py-2.5 px-4 rounded-sketch font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer text-ink hover:bg-secondary/30 border-[2px] border-transparent">
+                        <i class="fa-solid fa-video text-primary"></i>
+                        <span>Kamera Real-Time</span>
+                    </button>
+                </div>
+
+                <!-- PANEL 1: UNGGAH GAMBAR -->
+                <div id="panel-coba-upload">
+                    <!-- Drag & Drop Zone -->
+                    <div id="coba-ai-dropzone" class="relative border-[3px] border-dashed border-ink rounded-sketch p-8 text-center cursor-pointer hover:bg-secondary/15 transition flex flex-col items-center justify-center min-h-[240px]">
+                        <input id="coba-ai-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                        
+                        <div id="coba-ai-placeholder">
+                            <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mx-auto mb-3 shadow-[3px_3px_0_var(--color-ink)]">
+                                {{ camera_flash("w-10 h-10") }}
+                            </div>
+                            <p class="font-display text-xl font-bold text-ink">Tarik & Lepas Foto Jalan ke Sini</p>
+                            <p class="text-xs text-shadow font-bold mt-1">atau klik untuk memilih berkas dari galeri (JPG / PNG / WEBP)</p>
+                        </div>
+
+                        <!-- Preview Gambar -->
+                        <div id="coba-ai-preview-wrap" class="hidden flex flex-col items-center gap-3 w-full">
+                            <img id="coba-ai-preview" src="" alt="Pratinjau Citra Uji" class="max-h-64 rounded-sketch border-[3px] border-ink shadow-sketch object-contain">
+                            <div class="flex items-center gap-2">
+                                <span id="coba-ai-filename" class="text-xs font-mono font-bold text-shadow"></span>
+                                <button id="coba-ai-reset" type="button" class="px-2.5 py-1 text-xs font-bold rounded-sketch border-[2px] border-ink bg-paper hover:bg-rose-100 text-rose-700 cursor-pointer">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Ganti Foto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opsi & Tombol Sampel Cepat -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-ink">
+                            <input id="coba-ai-fokus-aspal" type="checkbox" class="w-4 h-4 accent-primary border-2 border-ink rounded">
+                            <span>Fokus Area Aspal (Potong langit/tepi atas)</span>
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-shadow">Atau coba sampel:</span>
+                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/static/contoh/sampel_rusak.jpg">
+                                <i class="fa-solid fa-triangle-exclamation text-primary mr-1"></i> Sampel Jalan Rusak
+                            </button>
+                            <button type="button" class="coba-sample-btn px-3 py-1.5 rounded-sketch border-[2px] border-ink bg-paper hover:bg-secondary/30 transition text-ink cursor-pointer" data-sample="/static/contoh/sampel_mulus.jpg">
+                                <i class="fa-solid fa-road text-emerald-600 mr-1"></i> Sampel Jalan Baik
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Eksekusi Prediksi -->
+                    <div class="mt-6 flex justify-center">
+                        <button id="coba-ai-btn-proses" type="button" disabled class="btn-sketch btn-sketch-lg bg-primary text-ink disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                            <i class="fa-solid fa-microchip mr-2"></i>
+                            <span>Analisis Citra dengan AI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: KAMERA REAL-TIME -->
+                <div id="panel-coba-kamera" class="hidden">
+                    <div class="relative w-full aspect-video max-h-[420px] bg-ink rounded-sketch border-[3px] border-ink overflow-hidden shadow-sketch flex items-center justify-center">
+                        <video id="coba-cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                        <canvas id="coba-cam-canvas" class="hidden"></canvas>
+
+                        <!-- Placeholder Sebelum Kamera Dibuka -->
+                        <div id="coba-cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-ink/95 text-paper z-10">
+                            <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mb-3 shadow-[3px_3px_0_var(--color-primary)]">
+                                <i class="fa-solid fa-video text-2xl text-ink"></i>
+                            </div>
+                            <p class="font-display text-2xl font-bold text-paper">Kamera Deteksi Real-Time</p>
+                            <p class="text-xs text-paper/75 font-bold mt-1 max-w-md">
+                                Arahkan kamera ke permukaan jalan untuk mendeteksi lubang atau retakan secara langsung dan berkelanjutan.
+                            </p>
+                            <button id="btn-buka-kamera" type="button" class="mt-5 btn-sketch bg-primary text-ink cursor-pointer">
+                                <i class="fa-solid fa-camera mr-2"></i> Aktifkan Kamera Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Overlay Target Reticle & Live HUD -->
+                        <div id="coba-cam-overlay" class="hidden absolute inset-6 sm:inset-10 pointer-events-none rounded-sketch border-[3px] border-paper/80 transition-all duration-300 flex flex-col justify-between p-3 z-20">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="coba-cam-hud-badge" class="px-3 py-1 rounded-sketch bg-ink/85 text-paper border-[2px] border-paper text-xs font-black tracking-wide flex items-center gap-2 backdrop-blur-sm">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span id="coba-cam-hud-label">Menunggu Pemindaian...</span>
+                                </span>
+                                <span id="coba-cam-hud-meta" class="px-2.5 py-1 rounded-sketch bg-ink/85 text-paper border-[2px] border-paper text-[11px] font-mono font-bold backdrop-blur-sm">
+                                    -- ms
+                                </span>
+                            </div>
+                            <div class="text-center">
+                                <span id="coba-cam-hud-hint" class="inline-block px-3 py-1 rounded-sketch bg-ink/80 text-paper/90 text-[11px] font-bold backdrop-blur-sm">
+                                    Arahkan kotak target ke permukaan aspal jalan
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Kamera Real-Time -->
+                    <div id="coba-cam-controls" class="hidden mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-snapshot-kamera" type="button" class="btn-sketch btn-sketch-sm bg-primary text-ink cursor-pointer">
+                                <i class="fa-solid fa-camera-retro mr-1.5"></i> Ambil & Analisis
+                            </button>
+                            <button id="btn-ganti-kamera" type="button" class="btn-sketch-outline btn-sketch-sm cursor-pointer">
+                                <i class="fa-solid fa-camera-rotate mr-1.5"></i> Ganti Kamera
+                            </button>
+                            <button id="btn-tutup-kamera" type="button" class="px-3 py-2 rounded-sketch border-[2px] border-ink bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition cursor-pointer">
+                                <i class="fa-solid fa-power-off mr-1"></i> Tutup
+                            </button>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2.5 px-3 py-2 rounded-sketch border-[2px] border-ink bg-secondary/25 cursor-pointer select-none text-xs font-black text-ink">
+                            <input id="toggle-autoscan-kamera" type="checkbox" checked class="w-4 h-4 accent-primary cursor-pointer">
+                            <span>Auto-Scan Real-Time</span>
+                            <span id="autoscan-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Box Hasil Analisis -->
+                <div id="coba-ai-status-box" class="hidden mt-8 pt-6 border-t-[3px] border-ink">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-sketch bg-paper border-[3px] border-ink shadow-sketch">
+                        <div>
+                            <div class="text-xs font-bold text-shadow uppercase tracking-wider">Hasil Klasifikasi MobileNetV2:</div>
+                            <div class="flex flex-wrap items-center gap-3 mt-1">
+                                <span id="coba-ai-result-text" class="text-2xl font-display font-black text-ink">--</span>
+                                <span id="coba-ai-badge" class="badge-sketch">--</span>
+                            </div>
+                            <p id="coba-ai-catatan" class="text-xs font-bold text-shadow mt-1.5"></p>
+                        </div>
+                        <div class="w-full sm:w-56 text-left sm:text-right">
+                            <div class="text-xs font-bold text-shadow">Tingkat Keyakinan (Confidence):</div>
+                            <div class="text-xl font-mono font-bold text-ink mt-0.5" id="coba-ai-conf-val">0%</div>
+                            <div class="w-full h-3 bg-paper border-[2px] border-ink rounded-full overflow-hidden mt-1">
+                                <div id="coba-ai-conf-bar" class="h-full bg-primary border-r-[2px] border-ink transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="coba-ai-probs" class="mt-2 flex items-center justify-between sm:justify-end gap-3 text-[11px] font-mono font-bold text-shadow">
+                                <span id="coba-ai-prob-rusak">Rusak: 0%</span>
+                                <span>•</span>
+                                <span id="coba-ai-prob-mulus">Mulus: 0%</span>
+                                <span>•</span>
+                                <span id="coba-ai-latency">0 ms</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- CTA Lanjut ke Pelaporan Resmi -->
+            <div class="mt-8 text-center">
+                <p class="text-xs sm:text-sm font-bold text-shadow mb-3">
+                    Menemukan jalan rusak di sekitar Anda? Laporkan lokasi GPS secara resmi agar ditindaklanjuti Dinas PUPR.
+                </p>
+                <a href="/lapor" class="btn-sketch bg-secondary text-ink inline-flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Kirim Laporan Resmi Jalan Rusak</span>
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER MINI -->
+    <footer class="bg-paper border-t-[3px] border-ink py-6 px-4 text-center text-xs font-bold text-shadow">
+        &copy; 2026 RoadGuard Team — Sistem Klasifikasi & Pelaporan Kerusakan Jalan Berbasis AI.
+    </footer>
+
+    <script src="/static/js/coba_ai.js?v=20261128_1"></script>
+</body>
+</html>

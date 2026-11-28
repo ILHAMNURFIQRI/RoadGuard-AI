@@ -25,6 +25,7 @@
 }
 
 body {
+  position: relative;
   font-family: var(--font-body);
   background-color: var(--color-paper);
   color: var(--color-ink);
@@ -32,6 +33,19 @@ body {
     linear-gradient(rgba(36, 36, 38, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(36, 36, 38, 0.04) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("/static/img/logo_bg_pattern.png");
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .font-display {
