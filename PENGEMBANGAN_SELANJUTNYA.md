@@ -103,3 +103,5 @@ Evaluasi dilakukan secara otomatis untuk tiket dengan status aktif **`DISETUJUI`
 1. **Tahap 1 — Indikator Peringatan SLA** *(Estimasi paling cepat, perubahan terfokus pada `skrip/database.py` & `templates/dashboard_pengawas.html`)*
 2. **Tahap 2 — Ekspor Laporan PDF Resmi (*Berita Acara*)** *(Menambah `fpdf2` ke `requirements.txt`, rute ekspor PDF di `app.py`, dan tombol di dashboard pengawas)*
 3. **Tahap 3 — Siklus *Active Learning* (*Human-in-the-Loop*)** *(Menambah penyimpanan kandidat dataset pada proses audit/penutupan tiket dan skrip kurasi/retraining)*
+
+Pengambangan selanjutnya mengembangakan menggunakan hardware yang akan di implentasikan kedalam kendaraan umum untuk mendeteksi jalanan yang rusak dan mengirimkan data secara realtime dan nanti akan otomatis di laporkan ke pengawas untuk verifikasi dan penanganan.
