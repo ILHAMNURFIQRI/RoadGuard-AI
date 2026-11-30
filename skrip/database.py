@@ -8,6 +8,7 @@
 # ==============================================================================
 
 import os
+import shutil
 import sqlite3
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -18,6 +19,7 @@ DB_DIR = os.path.join(BASE_DIR, "database")
 DB_PATH = os.path.join(DB_DIR, "roadguard.db")
 UPLOADS_KERUSAKAN = os.path.join(BASE_DIR, "uploads", "kerusakan")
 UPLOADS_PERBAIKAN = os.path.join(BASE_DIR, "uploads", "perbaikan")
+DATASET_KANDIDAT_DIR = os.path.join(BASE_DIR, "dataset_kandidat")
 
 def dapatkan_koneksi():
     """Membuka koneksi ke database SQLite dengan row_factory dictionary."""
@@ -100,6 +102,21 @@ def inisialisasi_database():
         
         FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE SET NULL,
         FOREIGN KEY (petugas_id) REFERENCES petugas(id) ON DELETE SET NULL
+    )
+    """)
+
+    # 4. Tabel KANDIDAT_DATASET (Active Learning / Human-in-the-Loop)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS kandidat_dataset (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kode_tiket TEXT NOT NULL,
+        jalur_file TEXT NOT NULL,
+        label_verifikasi TEXT NOT NULL CHECK(label_verifikasi IN ('jalan_rusak', 'jalan_tidak_rusak')),
+        jenis_bukti TEXT NOT NULL DEFAULT 'BEFORE' CHECK(jenis_bukti IN ('BEFORE', 'AFTER')),
+        status_kurasi TEXT NOT NULL DEFAULT 'MENUNGGU_KURASI'
+            CHECK(status_kurasi IN ('MENUNGGU_KURASI', 'DISETUJUI', 'DITOLAK', 'DIGABUNG')),
+        waktu_dicatat DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(kode_tiket, jenis_bukti)
     )
     """)
 
@@ -240,6 +257,35 @@ def simpan_tiket_laporan(data):
     conn.close()
     return kode_tiket
 
+def hitung_status_sla(tiket_dict):
+    """
+    Menghitung status SLA ('OVERDUE', 'DUE_SOON', 'ON_TRACK', 'NONE')
+    dan selisih hari (target_sla - hari_ini) untuk tiket aktif.
+    """
+    status = tiket_dict.get("status")
+    target_sla = tiket_dict.get("target_sla")
+    if status not in ("DISETUJUI", "SEDANG_DIKERJAKAN") or not target_sla:
+        return "NONE", None
+
+    try:
+        tgl_sla = datetime.strptime(str(target_sla).strip()[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return "NONE", None
+
+    selisih = (tgl_sla - datetime.now().date()).days
+    if selisih < 0:
+        return "OVERDUE", selisih
+    elif selisih <= 2:
+        return "DUE_SOON", selisih
+    return "ON_TRACK", selisih
+
+def perkaya_info_sla(tiket_dict):
+    """Menambahkan field sla_status dan sisa_hari_sla ke dictionary tiket."""
+    sla_status, sisa_hari = hitung_status_sla(tiket_dict)
+    tiket_dict["sla_status"] = sla_status
+    tiket_dict["sisa_hari_sla"] = sisa_hari
+    return tiket_dict
+
 def ambil_statistik_dashboard():
     """Mengambil ringkasan metrik untuk dashboard eksekutif pengawas."""
     conn = dapatkan_koneksi()
@@ -257,12 +303,28 @@ def ambil_statistik_dashboard():
     cursor.execute("SELECT COUNT(*) AS selesai FROM tiket_laporan WHERE status = 'SELESAI'")
     selesai = cursor.fetchone()["selesai"]
 
+    cursor.execute("""
+    SELECT status, target_sla
+    FROM tiket_laporan
+    WHERE status IN ('DISETUJUI', 'SEDANG_DIKERJAKAN') AND target_sla IS NOT NULL
+    """)
+    sla_terlambat = 0
+    sla_mendekati = 0
+    for row in cursor.fetchall():
+        sla_status, _ = hitung_status_sla(dict(row))
+        if sla_status == "OVERDUE":
+            sla_terlambat += 1
+        elif sla_status == "DUE_SOON":
+            sla_mendekati += 1
+
     conn.close()
     return {
         "total": total,
         "pending": pending,
         "pengerjaan": pengerjaan,
-        "selesai": selesai
+        "selesai": selesai,
+        "sla_terlambat": sla_terlambat,
+        "sla_mendekati": sla_mendekati
     }
 
 def ambil_semua_tiket(status=None, limit=50):
@@ -287,7 +349,7 @@ def ambil_semua_tiket(status=None, limit=50):
     
     baris = cursor.fetchall()
     conn.close()
-    return [dict(b) for b in baris]
+    return [perkaya_info_sla(dict(b)) for b in baris]
 
 def ambil_tiket_by_kode(kode_tiket):
     """Mengambil detail satu tiket laporan berdasarkan kode tiket."""
@@ -304,7 +366,7 @@ def ambil_tiket_by_kode(kode_tiket):
     """, (kode_tiket,))
     tiket = cursor.fetchone()
     conn.close()
-    return dict(tiket) if tiket else None
+    return perkaya_info_sla(dict(tiket)) if tiket else None
 
 def ambil_tiket_by_pengguna(pengguna_id=None, kontak=None):
     """Mengambil daftar tiket laporan milik seorang pengguna/pelapor."""
@@ -391,14 +453,14 @@ def ambil_data_geospasial_peta():
     conn = dapatkan_koneksi()
     cursor = conn.cursor()
     cursor.execute("""
-    SELECT kode_tiket, latitude, longitude, status, severity,
+    SELECT kode_tiket, latitude, longitude, status, severity, target_sla,
            alamat_lokasi, foto_kerusakan, prediksi_ai, confidence_ai, waktu_lapor
     FROM tiket_laporan
     ORDER BY id DESC
     """)
     baris = cursor.fetchall()
     conn.close()
-    return [dict(b) for b in baris]
+    return [perkaya_info_sla(dict(b)) for b in baris]
 
 def autentikasi_pengguna(kontak, password):
     """Memvalidasi login warga terdaftar."""
@@ -491,6 +553,93 @@ def ambil_petugas_by_id(petugas_id):
     petugas = cursor.fetchone()
     conn.close()
     return dict(petugas) if petugas else None
+
+def catat_kandidat_dataset(kode_tiket, sumber_foto_url, label_verifikasi, jenis_bukti="BEFORE"):
+    """
+    Menyalin citra bukti terverifikasi pengawas ke folder dataset_kandidat/
+    dan mencatatnya ke tabel kandidat_dataset (mencegah duplikasi per tiket & jenis bukti).
+    """
+    if label_verifikasi not in ("jalan_rusak", "jalan_tidak_rusak"):
+        return False, "Label verifikasi tidak valid."
+    if jenis_bukti not in ("BEFORE", "AFTER"):
+        return False, "Jenis bukti tidak valid."
+    if not sumber_foto_url:
+        return False, "Jalur foto sumber kosong."
+
+    rel_sumber = str(sumber_foto_url).strip().lstrip("/\\")
+    jalur_sumber = os.path.join(BASE_DIR, rel_sumber.replace("/", os.sep))
+    if not os.path.isfile(jalur_sumber):
+        return False, f"Berkas sumber tidak ditemukan: {jalur_sumber}"
+
+    conn = dapatkan_koneksi()
+    cursor = conn.cursor()
+
+    # Pastikan tabel tersedia jika DB lama belum di-reinit
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS kandidat_dataset (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kode_tiket TEXT NOT NULL,
+        jalur_file TEXT NOT NULL,
+        label_verifikasi TEXT NOT NULL CHECK(label_verifikasi IN ('jalan_rusak', 'jalan_tidak_rusak')),
+        jenis_bukti TEXT NOT NULL DEFAULT 'BEFORE' CHECK(jenis_bukti IN ('BEFORE', 'AFTER')),
+        status_kurasi TEXT NOT NULL DEFAULT 'MENUNGGU_KURASI'
+            CHECK(status_kurasi IN ('MENUNGGU_KURASI', 'DISETUJUI', 'DITOLAK', 'DIGABUNG')),
+        waktu_dicatat DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(kode_tiket, jenis_bukti)
+    )
+    """)
+
+    cursor.execute(
+        "SELECT id FROM kandidat_dataset WHERE kode_tiket = ? AND jenis_bukti = ?",
+        (kode_tiket, jenis_bukti)
+    )
+    if cursor.fetchone():
+        conn.close()
+        return False, "Kandidat untuk tiket dan jenis bukti ini sudah tercatat."
+
+    folder_kelas = os.path.join(DATASET_KANDIDAT_DIR, label_verifikasi)
+    os.makedirs(folder_kelas, exist_ok=True)
+
+    _, ext = os.path.splitext(jalur_sumber)
+    ext = ext or ".jpg"
+    kode_aman = kode_tiket.lstrip("#").replace("/", "_")
+    nama_file_tujuan = f"{kode_aman}_{jenis_bukti.lower()}{ext}"
+    jalur_tujuan = os.path.join(folder_kelas, nama_file_tujuan)
+
+    shutil.copy2(jalur_sumber, jalur_tujuan)
+    jalur_relatif = os.path.relpath(jalur_tujuan, BASE_DIR).replace("\\", "/")
+
+    cursor.execute("""
+    INSERT INTO kandidat_dataset (kode_tiket, jalur_file, label_verifikasi, jenis_bukti, status_kurasi)
+    VALUES (?, ?, ?, ?, 'MENUNGGU_KURASI')
+    """, (kode_tiket, jalur_relatif, label_verifikasi, jenis_bukti))
+    conn.commit()
+    conn.close()
+    return True, jalur_relatif
+
+def ambil_daftar_kandidat(status_kurasi=None):
+    """Mengambil daftar kandidat dataset Active Learning."""
+    conn = dapatkan_koneksi()
+    cursor = conn.cursor()
+    if status_kurasi:
+        cursor.execute("SELECT * FROM kandidat_dataset WHERE status_kurasi = ? ORDER BY id DESC", (status_kurasi,))
+    else:
+        cursor.execute("SELECT * FROM kandidat_dataset ORDER BY id DESC")
+    baris = cursor.fetchall()
+    conn.close()
+    return [dict(b) for b in baris]
+
+def update_status_kurasi_kandidat(kandidat_id, status_baru):
+    """Memperbarui status kurasi kandidat dataset."""
+    conn = dapatkan_koneksi()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE kandidat_dataset SET status_kurasi = ? WHERE id = ?",
+        (status_baru, kandidat_id)
+    )
+    conn.commit()
+    conn.close()
+    return True
 
 if __name__ == "__main__":
     inisialisasi_database()

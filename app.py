@@ -5,9 +5,6 @@ import io
 import base64
 from datetime import datetime
 from PIL import Image
-import torch
-import torch.nn.functional as F
-from torchvision import transforms
 import numpy as np
 import cv2
 import csv
@@ -15,7 +12,7 @@ from flask import Flask, render_template, request, jsonify, send_from_directory,
 
 # Tambahkan folder skrip agar modul model & database dapat diimpor
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "skrip"))
-from model import buat_model_mobilenet_v2
+from ekspor_pdf import buat_pdf_berita_acara, buat_pdf_rekap_bulanan
 from database import (
     dapatkan_koneksi,
     inisialisasi_database,
@@ -33,7 +30,8 @@ from database import (
     audit_tiket_laporan,
     update_status_pengerjaan,
     selesaikan_tiket_laporan,
-    ambil_data_geospasial_peta
+    ambil_data_geospasial_peta,
+    catat_kandidat_dataset
 )
 
 app = Flask(__name__)
@@ -63,14 +61,19 @@ except Exception as e:
     print(f"ONNX Runtime tidak aktif, mencoba fallback ke PyTorch: {e}")
 
 # 2. Fallback ke PyTorch jika ONNX belum tersedia
-TRANSFORMASI = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-])
-
+TRANSFORMASI = None
 if ORT_SESSION is None:
     try:
+        import torch
+        import torch.nn.functional as F
+        from torchvision import transforms
+        from model import buat_model_mobilenet_v2
+
+        TRANSFORMASI = transforms.Compose([
+            transforms.Resize((224, 224)),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        ])
         MODEL_PYTORCH = buat_model_mobilenet_v2(jumlah_kelas=2, freeze_backbone=False)
         if os.path.exists(JALUR_BOBOT):
             checkpoint = torch.load(JALUR_BOBOT, map_location=torch.device("cpu"))
@@ -438,10 +441,23 @@ def api_audit_tiket(kode_tiket):
         severity = data.get("severity", "SEDANG")
         target_sla = data.get("target_sla")
         audit_tiket_laporan(kode_bersih, petugas_id, "SETUJUI", severity=severity, target_sla=target_sla)
+        tiket = ambil_tiket_by_kode(kode_bersih)
+        if tiket:
+            try:
+                catat_kandidat_dataset(kode_bersih, tiket.get("foto_kerusakan"), "jalan_rusak", jenis_bukti="BEFORE")
+            except Exception:
+                pass
         pesan = f"Tiket {kode_bersih} berhasil disetujui dengan tingkat urgensi {severity}."
     elif aksi == "TOLAK":
         alasan = data.get("alasan_penolakan", "Bukan merupakan kerusakan jalan.")
         audit_tiket_laporan(kode_bersih, petugas_id, "TOLAK", alasan_penolakan=alasan)
+        if "bukan" in alasan.lower() and "kerusakan jalan" in alasan.lower():
+            tiket = ambil_tiket_by_kode(kode_bersih)
+            if tiket:
+                try:
+                    catat_kandidat_dataset(kode_bersih, tiket.get("foto_kerusakan"), "jalan_tidak_rusak", jenis_bukti="BEFORE")
+                except Exception:
+                    pass
         pesan = f"Tiket {kode_bersih} telah ditolak."
     else:
         return jsonify({"status": "error", "pesan": "Aksi audit tidak valid."}), 400
@@ -494,6 +510,10 @@ def api_selesaikan_tiket(kode_tiket):
 
     url_foto_perbaikan = f"/uploads/perbaikan/{nama_file}"
     selesaikan_tiket_laporan(kode_bersih, petugas_id, url_foto_perbaikan, catatan_perbaikan)
+    try:
+        catat_kandidat_dataset(kode_bersih, url_foto_perbaikan, "jalan_tidak_rusak", jenis_bukti="AFTER")
+    except Exception:
+        pass
 
     return jsonify({
         "status": "success",
@@ -554,6 +574,52 @@ def ekspor_laporan_csv():
     return Response(
         csv_data,
         mimetype="text/csv",
+        headers={"Content-Disposition": f"attachment; filename={nama_file_unduh}"}
+    )
+
+@app.route("/pengawas/tiket/<path:kode_tiket>/ekspor-pdf")
+def ekspor_tiket_pdf(kode_tiket):
+    """Mengunduh Berita Acara Penanganan resmi (PDF) untuk satu tiket laporan."""
+    if session.get("role") != "pengawas":
+        return redirect(url_for("halaman_login"))
+
+    kode_bersih = normalisasi_kode_tiket(kode_tiket)
+    tiket = ambil_tiket_by_kode(kode_bersih)
+    if not tiket:
+        return jsonify({"status": "error", "pesan": "Tiket tidak ditemukan."}), 404
+
+    pdf_bytes = buat_pdf_berita_acara(tiket, petugas_sesi=dict(session))
+    kode_aman = kode_bersih.lstrip("#").replace("/", "_")
+    nama_file_unduh = f"berita_acara_{kode_aman}.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename={nama_file_unduh}"}
+    )
+
+@app.route("/pengawas/ekspor-pdf")
+def ekspor_rekap_pdf():
+    """Mengunduh Rekapitulasi Laporan Penanganan Jalan resmi dalam format PDF."""
+    if session.get("role") != "pengawas":
+        return redirect(url_for("halaman_login"))
+
+    filter_status = request.args.get("status", "SEMUA").strip().upper()
+    stats = ambil_statistik_dashboard()
+
+    if filter_status == "SLA_PRIORITAS":
+        semua = ambil_semua_tiket(limit=1000)
+        tiket_list = [t for t in semua if t.get("sla_status") in ("OVERDUE", "DUE_SOON")]
+    elif filter_status and filter_status != "SEMUA":
+        tiket_list = ambil_semua_tiket(status=filter_status, limit=1000)
+    else:
+        filter_status = "SEMUA"
+        tiket_list = ambil_semua_tiket(limit=1000)
+
+    pdf_bytes = buat_pdf_rekap_bulanan(tiket_list, stats, filter_status=filter_status)
+    nama_file_unduh = f"rekap_roadguard_pupr_{datetime.now().strftime('%Y%m%d')}.pdf"
+    return Response(
+        pdf_bytes,
+        mimetype="application/pdf",
         headers={"Content-Disposition": f"attachment; filename={nama_file_unduh}"}
     )
 

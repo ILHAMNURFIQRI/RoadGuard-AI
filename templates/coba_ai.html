@@ -155,21 +155,21 @@
 
                 <!-- PANEL 2: KAMERA REAL-TIME -->
                 <div id="panel-coba-kamera" class="hidden">
-                    <div class="relative w-full aspect-video max-h-[420px] bg-ink rounded-sketch border-[3px] border-ink overflow-hidden shadow-sketch flex items-center justify-center">
+                    <div class="relative w-full min-h-[300px] sm:min-h-0 sm:aspect-video sm:max-h-[420px] bg-ink rounded-sketch border-[3px] border-ink overflow-hidden shadow-sketch flex items-center justify-center">
                         <video id="coba-cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
                         <canvas id="coba-cam-canvas" class="hidden"></canvas>
 
                         <!-- Placeholder Sebelum Kamera Dibuka -->
-                        <div id="coba-cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-ink/95 text-paper z-10">
-                            <div class="w-16 h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mb-3 shadow-[3px_3px_0_var(--color-primary)]">
-                                <i class="fa-solid fa-video text-2xl text-ink"></i>
+                        <div id="coba-cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 sm:p-6 bg-ink/95 text-paper z-10">
+                            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-sketch bg-paper border-[3px] border-ink flex items-center justify-center mb-3 shadow-[3px_3px_0_var(--color-primary)] shrink-0">
+                                <i class="fa-solid fa-video text-xl sm:text-2xl text-ink"></i>
                             </div>
-                            <p class="font-display text-2xl font-bold text-paper">Kamera Deteksi Real-Time</p>
-                            <p class="text-xs text-paper/75 font-bold mt-1 max-w-md">
+                            <p class="font-display text-xl sm:text-2xl font-bold text-paper">Kamera Deteksi Real-Time</p>
+                            <p class="text-xs text-paper/75 font-bold mt-1 max-w-md leading-relaxed">
                                 Arahkan kamera ke permukaan jalan untuk mendeteksi lubang atau retakan secara langsung dan berkelanjutan.
                             </p>
-                            <button id="btn-buka-kamera" type="button" class="mt-5 btn-sketch bg-primary text-ink cursor-pointer">
-                                <i class="fa-solid fa-camera mr-2"></i> Aktifkan Kamera Sekarang
+                            <button id="btn-buka-kamera" type="button" class="mt-4 sm:mt-5 btn-sketch py-2.5 px-4 sm:py-3 sm:px-6 text-xs sm:text-sm bg-primary text-ink cursor-pointer">
+                                <i class="fa-solid fa-camera mr-1.5"></i> Aktifkan Kamera Sekarang
                             </button>
                         </div>
 
